@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Donor Dashboard — GinjoLinker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600&display=swap');
+
+        :root {
+            --gold: #C9963B;
+            --gold-lt: #E2B366;
+            --gold-dim: #7A5820;
+            --ink: #080808;
+            --ink2: #0F0F0F;
+            --ink3: #161616;
+            --ink4: #1E1E1E;
+            --ink5: #272727;
+            --parchment: #F2EDE5;
+            --parchment2: #C8C0B4;
+            --parchment3: #7A746C;
+            --parchment4: #47443F;
+            --sage-lt: #4BAF80;
+            --crimson-lt: #D9664A;
+            --cobalt-lt: #4A8FD4;
+            --font-d: 'Playfair Display', serif;
+            --font-ui: 'Syne', sans-serif;
+            --sidebar: 240px;
+            --ease: cubic-bezier(.16, 1, .3, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background: var(--ink2);
+            color: var(--parchment);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        body.light-mode {
+            --ink: #F5F0E8;
+            --ink2: #EDE8E0;
+            --ink3: #E0DBD2;
+            --ink4: #D4CFC6;
+            --ink5: #C8C3BA;
+            --parchment: #1A1A1A;
+            --parchment2: #333;
+            --parchment3: #555;
+            --parchment4: #777;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--parchment4);
+            border-radius: 2px;
+        }
+
+        .gl-sidebar {
+            width: var(--sidebar);
+            background: var(--ink);
+            border-right: 1px solid rgba(201, 150, 59, .08);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: background .3s;
+        }
+
+        .sb-brand {
+            padding: 1.5rem 1.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+        }
+
+        .brand-logo {
+            font-family: var(--font-d);
+            font-size: 1.45rem;
+            color: var(--gold);
+            text-decoration: none;
+            display: block;
+        }
+
+        .brand-sub {
+            font-size: .6rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            margin-top: .25rem;
+        }
+
+        .nav-group {
+            padding: .4rem 0;
+        }
+
+        .nav-group-label {
+            font-size: .58rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            padding: .4rem 1.4rem;
+            display: block;
+            font-weight: 600;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .62rem 1.4rem;
+            color: var(--parchment3);
+            font-size: .82rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-left: 2px solid transparent;
+            transition: all .15s;
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, .025);
+            color: var(--parchment);
+        }
+
+        .nav-link.active {
+            background: rgba(201, 150, 59, .08);
+            color: var(--gold);
+            border-left-color: var(--gold);
+        }
+
+        .nl-icon {
+            width: 18px;
+            text-align: center;
+            font-size: .9rem;
+            opacity: .7;
+            flex-shrink: 0;
+        }
+
+        .nav-link.active .nl-icon {
+            opacity: 1;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #B83A12;
+            color: #fff;
+            font-size: .58rem;
+            font-weight: 700;
+            padding: .12rem .42rem;
+            border-radius: 20px;
+        }
+
+        .sb-user {
+            margin-top: auto;
+            padding: 1.1rem;
+            border-top: 1px solid rgba(255, 255, 255, .04);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            padding: .55rem .8rem;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 6px;
+        }
+
+        .user-ava {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--ink);
+            flex-shrink: 0;
+            font-family: var(--font-d);
+        }
+
+        .user-meta-name {
+            font-size: .8rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-meta-role {
+            font-size: .66rem;
+            color: var(--parchment4);
+        }
+
+        .btn-logout {
+            width: 100%;
+            margin-top: .65rem;
+            padding: .46rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .06);
+            color: var(--parchment4);
+            font-family: var(--font-ui);
+            font-size: .74rem;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .btn-logout:hover {
+            border-color: rgba(184, 58, 18, .4);
+            color: var(--crimson-lt);
+        }
+
+        .gl-main {
+            margin-left: var(--sidebar);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .gl-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 15, 15, .92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            padding: .85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-title {
+            font-family: var(--font-d);
+            font-size: 1.35rem;
+            font-weight: 400;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+        }
+
+        .topbar-date {
+            font-size: .74rem;
+            color: var(--parchment4);
+        }
+
+        .theme-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: var(--parchment3);
+            padding: .4rem .65rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: .85rem;
+            transition: all .15s;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .notif-wrap {
+            position: relative;
+        }
+
+        .notif-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: var(--parchment3);
+            padding: .4rem .65rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: .85rem;
+            transition: all .15s;
+        }
+
+        .notif-btn:hover {
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 14px;
+            height: 14px;
+            background: #B83A12;
+            color: #fff;
+            font-size: .52rem;
+            font-weight: 700;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notif-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 310px;
+            background: var(--ink3);
+            border: 1px solid rgba(201, 150, 59, .12);
+            border-radius: 8px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+            z-index: 300;
+            display: none;
+        }
+
+        .notif-panel.open {
+            display: block;
+        }
+
+        .np-head {
+            padding: .85rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .np-title {
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+        .np-clear {
+            font-size: .72rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font-ui);
+        }
+
+        .np-item {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .03);
+        }
+
+        .np-item.unread {
+            background: rgba(201, 150, 59, .04);
+        }
+
+        .np-item:last-child {
+            border-bottom: none;
+        }
+
+        .np-item-title {
+            font-size: .8rem;
+            font-weight: 600;
+            margin-bottom: .12rem;
+        }
+
+        .np-item-msg {
+            font-size: .73rem;
+            color: var(--parchment3);
+            line-height: 1.4;
+        }
+
+        .np-item-time {
+            font-size: .65rem;
+            color: var(--parchment4);
+            margin-top: .18rem;
+        }
+
+        .np-empty {
+            padding: 2rem;
+            text-align: center;
+            color: var(--parchment4);
+            font-size: .82rem;
+        }
+
+        .gl-content {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .gl-panel {
+            display: none;
+        }
+
+        .gl-panel.active {
+            display: block;
+            animation: fadeUp .4s var(--ease) both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .welcome {
+            background: linear-gradient(135deg, var(--ink3), var(--ink4));
+            border: 1px solid rgba(201, 150, 59, .1);
+            border-radius: 8px;
+            padding: 1.7rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 150, 59, .07), transparent 70%);
+        }
+
+        .welcome h2 {
+            font-family: var(--font-d);
+            font-size: 1.6rem;
+            font-weight: 400;
+            margin-bottom: .2rem;
+        }
+
+        .welcome h2 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .welcome p {
+            color: var(--parchment3);
+            font-size: .83rem;
+        }
+
+        .welcome-icon {
+            font-size: 2.5rem;
+            opacity: .45;
+        }
+
+        .status-banner {
+            padding: .82rem 1.1rem;
+            border-radius: 6px;
+            font-size: .84rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            border-left: 3px solid;
+        }
+
+        .sb-pending {
+            background: rgba(201, 150, 59, .08);
+            border-color: var(--gold);
+            color: var(--gold-lt);
+        }
+
+        .sb-active {
+            background: rgba(75, 175, 128, .08);
+            border-color: var(--sage-lt);
+            color: var(--sage-lt);
+        }
+
+        .sb-inactive {
+            background: rgba(184, 58, 18, .08);
+            border-color: #B83A12;
+            color: var(--crimson-lt);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: rgba(201, 150, 59, .06);
+            border: 1px solid rgba(201, 150, 59, .08);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1.8rem;
+        }
+
+        .stat-card {
+            background: var(--ink3);
+            padding: 1.4rem;
+            position: relative;
+            overflow: hidden;
+            transition: background .15s;
+        }
+
+        .stat-card:hover {
+            background: var(--ink4);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--card-accent, var(--gold));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .3s var(--ease);
+        }
+
+        .stat-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .sc-icon {
+            font-size: 1.3rem;
+            margin-bottom: .7rem;
+            opacity: .7;
+        }
+
+        .sc-label {
+            font-size: .62rem;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            margin-bottom: .35rem;
+            font-weight: 600;
+        }
+
+        .sc-num {
+            font-family: var(--font-d);
+            font-size: 2.3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .sc-sub {
+            font-size: .73rem;
+            color: var(--parchment4);
+            margin-top: .3rem;
+        }
+
+        .sc-up {
+            color: var(--sage-lt);
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.2rem;
+            align-items: stretch;
+        }
+
+        .mc {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            padding: 1.2rem;
+            transition: border-color .15s, transform .15s;
+        }
+
+        .mc:hover {
+            border-color: rgba(201, 150, 59, .18);
+            transform: translateY(-2px);
+        }
+
+        .mc-top {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            margin-bottom: .8rem;
+        }
+
+        .mc-av {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(74, 143, 212, .14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .mc-meta strong {
+            display: block;
+            font-size: .88rem;
+            font-weight: 600;
+            margin-bottom: .1rem;
+        }
+
+        .mc-meta span {
+            font-size: .73rem;
+            color: var(--parchment4);
+        }
+
+        .mc-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: .7rem;
+            padding-top: .7rem;
+            border-top: 1px solid rgba(255, 255, 255, .04);
+        }
+
+        .sug-card {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            padding: 1.1rem 1.3rem;
+            margin-bottom: .65rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.1rem;
+            transition: border-color .15s, transform .15s;
+        }
+
+        .sug-card:hover {
+            border-color: rgba(201, 150, 59, .2);
+            transform: translateX(3px);
+        }
+
+        .sug-av {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(74, 143, 212, .12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: .1rem;
+        }
+
+        .sug-info {
+            flex: 1;
+        }
+
+        .sug-info strong {
+            display: block;
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: .15rem;
+        }
+
+        .sug-loc {
+            font-size: .75rem;
+            color: var(--parchment4);
+            margin-bottom: .25rem;
+        }
+
+        .sug-story {
+            font-size: .78rem;
+            color: var(--parchment3);
+            line-height: 1.55;
+            margin-bottom: .4rem;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .profile-card {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            padding: 1.3rem;
+        }
+
+        .profile-card h3 {
+            font-family: var(--font-d);
+            font-size: 1rem;
+            margin-bottom: .8rem;
+            padding-bottom: .5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            padding: .42rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .03);
+            font-size: .82rem;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .pl {
+            color: var(--parchment4);
+        }
+
+        .pv {
+            color: var(--parchment);
+            text-align: right;
+        }
+
+        .gl-form-group {
+            margin-bottom: .9rem;
+        }
+
+        .gl-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .gl-label {
+            display: block;
+            font-size: .66rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            font-weight: 600;
+            margin-bottom: .35rem;
+        }
+
+        .gl-input,
+        .gl-select,
+        .gl-textarea {
+            width: 100%;
+            background: var(--ink4);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: var(--parchment);
+            padding: .66rem .9rem;
+            border-radius: 4px;
+            font-family: var(--font-ui);
+            font-size: .86rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .gl-input:focus,
+        .gl-select:focus,
+        .gl-textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .gl-input::placeholder {
+            color: rgba(122, 116, 108, .4);
+        }
+
+        .gl-select option {
+            background: var(--ink4);
+        }
+
+        .gl-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 1.4rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--gold), rgba(201, 150, 59, .1));
+        }
+
+        .tl-item {
+            position: relative;
+            margin-bottom: 1.1rem;
+            padding-left: 1rem;
+        }
+
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: .35rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2px solid var(--ink3);
+        }
+
+        .tl-date {
+            font-size: .7rem;
+            color: var(--parchment4);
+            margin-bottom: .15rem;
+        }
+
+        .tl-title {
+            font-size: .86rem;
+            font-weight: 600;
+            color: var(--parchment);
+        }
+
+        .tl-sub {
+            font-size: .76rem;
+            color: var(--parchment3);
+        }
+
+        .chat-box {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chat-head {
+            padding: .9rem 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+        }
+
+        .chat-head-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(201, 150, 59, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            flex-shrink: 0;
+        }
+
+        .chat-head-name {
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        .chat-head-status {
+            font-size: .72rem;
+            color: var(--sage-lt);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .55rem;
+        }
+
+        .msg {
+            max-width: 72%;
+            padding: .6rem .85rem;
+            border-radius: 8px;
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+
+        .msg-me {
+            background: var(--gold);
+            color: var(--ink);
+            align-self: flex-end;
+            border-radius: 8px 8px 2px 8px;
+        }
+
+        .msg-admin {
+            background: var(--ink4);
+            color: var(--parchment2);
+            align-self: flex-start;
+            border-radius: 8px 8px 8px 2px;
+        }
+
+        .msg-time {
+            font-size: .63rem;
+            opacity: .6;
+            margin-top: .12rem;
+        }
+
+        .chat-input-row {
+            padding: .75rem 1rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            gap: .55rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--ink4);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: var(--parchment);
+            padding: .58rem .88rem;
+            border-radius: 4px;
+            font-family: var(--font-ui);
+            font-size: .84rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--gold);
+        }
+
+        .chat-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--parchment4);
+            font-size: .83rem;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .gl-table-wrap {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .gl-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .gl-table thead tr {
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .gl-table th {
+            padding: .8rem 1rem;
+            text-align: left;
+            font-size: .62rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            font-weight: 600;
+        }
+
+        .gl-table td {
+            padding: .85rem 1rem;
+            font-size: .83rem;
+            color: var(--parchment3);
+            border-bottom: 1px solid rgba(255, 255, 255, .03);
+            vertical-align: middle;
+        }
+
+        .gl-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .gl-table tbody tr:hover td {
+            background: rgba(255, 255, 255, .015);
+            color: var(--parchment);
+        }
+
+        .gl-table td strong {
+            color: var(--parchment);
+        }
+
+        .chart-card {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px;
+            padding: 1.3rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .chart-title-sm {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: .2rem;
+        }
+
+        .chart-sub-sm {
+            font-size: .73rem;
+            color: var(--parchment4);
+            margin-bottom: 1rem;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 200px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding: .2rem .6rem;
+            border-radius: 20px;
+            font-size: .68rem;
+            font-weight: 600;
+        }
+
+        .badge::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: .7;
+        }
+
+        .b-gold {
+            background: rgba(201, 150, 59, .14);
+            color: var(--gold-lt);
+        }
+
+        .b-green {
+            background: rgba(75, 175, 128, .14);
+            color: var(--sage-lt);
+        }
+
+        .b-blue {
+            background: rgba(74, 143, 212, .14);
+            color: var(--cobalt-lt);
+        }
+
+        .b-red {
+            background: rgba(184, 58, 18, .14);
+            color: var(--crimson-lt);
+        }
+
+        .b-gray {
+            background: rgba(122, 116, 108, .1);
+            color: var(--parchment4);
+        }
+
+        .tp-on {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .35rem .9rem;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 600;
+            margin: .2rem;
+            background: rgba(201, 150, 59, .12);
+            border: 1px solid rgba(201, 150, 59, .25);
+            color: var(--gold-lt);
+        }
+
+        .tp-off {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .35rem .9rem;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 600;
+            margin: .2rem;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .06);
+            color: var(--parchment4);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .55rem 1.2rem;
+            border-radius: 4px;
+            font-family: var(--font-ui);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: var(--ink);
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-lt);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .08);
+            color: var(--parchment3);
+        }
+
+        .btn-ghost:hover {
+            border-color: rgba(255, 255, 255, .15);
+            color: var(--parchment);
+        }
+
+        .btn-danger {
+            background: rgba(184, 58, 18, .1);
+            border: 1px solid rgba(184, 58, 18, .2);
+            color: var(--crimson-lt);
+        }
+
+        .btn-green {
+            background: rgba(75, 175, 128, .15);
+            border: 1px solid rgba(75, 175, 128, .25);
+            color: var(--sage-lt);
+        }
+
+        .btn-sm {
+            padding: .32rem .75rem;
+            font-size: .74rem;
+        }
+
+        .gl-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .gl-section-title {
+            font-family: var(--font-d);
+            font-size: 1.15rem;
+            font-weight: 400;
+        }
+
+        .gl-modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .gl-modal-bg.open {
+            display: flex;
+        }
+
+        .gl-modal {
+            background: var(--ink3);
+            border: 1px solid rgba(201, 150, 59, .12);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+        }
+
+        .gl-modal-head {
+            padding: 1.3rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .gl-modal-title {
+            font-family: var(--font-d);
+            font-size: 1.15rem;
+        }
+
+        .gl-modal-close {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .05);
+            border: none;
+            color: var(--parchment3);
+            font-size: .95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gl-modal-close:hover {
+            background: rgba(255, 255, 255, .1);
+        }
+
+        .gl-modal-body {
+            padding: 1.4rem 1.5rem;
+        }
+
+        .gl-modal-footer {
+            padding: .9rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            gap: .55rem;
+            justify-content: flex-end;
+        }
+
+        .strength-wrap {
+            height: 3px;
+            background: var(--ink4);
+            border-radius: 2px;
+            margin-top: .4rem;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0;
+            border-radius: 2px;
+            transition: width .3s, background .3s;
+        }
+
+        .receipt-box {
+            background: var(--ink4);
+            border: 1px solid rgba(201, 150, 59, .15);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .receipt-icon {
+            font-size: 3rem;
+            margin-bottom: .8rem;
+        }
+
+        .receipt-title {
+            font-family: var(--font-d);
+            font-size: 1.3rem;
+            margin-bottom: .4rem;
+        }
+
+        .receipt-id {
+            font-size: .75rem;
+            color: var(--parchment4);
+            margin-bottom: 1.2rem;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: .5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            font-size: .84rem;
+        }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-row .rl {
+            color: var(--parchment3);
+        }
+
+        .receipt-row .rv {
+            color: var(--parchment);
+        }
+
+        /* WALLET */
+        .wallet-hero {
+            background: linear-gradient(135deg, var(--ink3), var(--ink4));
+            border: 1px solid rgba(201, 150, 59, .15);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-hero::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 150, 59, .08), transparent 70%);
+        }
+
+        .wallet-label {
+            font-size: .65rem;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--parchment4);
+            font-weight: 600;
+            margin-bottom: .5rem;
+        }
+
+        .wallet-amount {
+            font-family: var(--font-d);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: .4rem;
+        }
+
+        .wallet-sub {
+            font-size: .82rem;
+            color: var(--parchment3);
+            margin-bottom: 1.3rem;
+        }
+
+        .wallet-btns {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+        }
+
+        .pay-method {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .65rem;
+            margin-bottom: 1rem;
+        }
+
+        .pm-card {
+            border: 1.5px solid rgba(255, 255, 255, .08);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all .2s;
+            background: var(--ink4);
+        }
+
+        .pm-card:hover {
+            border-color: rgba(201, 150, 59, .3);
+        }
+
+        .pm-card.selected {
+            border-color: var(--gold);
+            background: rgba(201, 150, 59, .08);
+        }
+
+        .pm-icon {
+            font-size: 1.6rem;
+            margin-bottom: .4rem;
+        }
+
+        .pm-name {
+            font-size: .86rem;
+            font-weight: 600;
+            color: var(--parchment);
+        }
+
+        .pm-sub {
+            font-size: .7rem;
+            color: var(--parchment4);
+            margin-top: .15rem;
+        }
+
+        .bank-info-box {
+            background: rgba(201, 150, 59, .06);
+            border: 1px solid rgba(201, 150, 59, .18);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin-top: .8rem;
+        }
+
+        .bank-info-box .bi-title {
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: .5rem;
+            letter-spacing: .05em;
+        }
+
+        .bank-info-box .bi-row {
+            font-size: .82rem;
+            color: var(--parchment2);
+            line-height: 1.8;
+        }
+
+        .bank-info-box .bi-row strong {
+            color: var(--parchment);
+        }
+
+        .bank-info-box .bi-note {
+            font-size: .75rem;
+            color: var(--parchment3);
+            margin-top: .4rem;
+            line-height: 1.5;
+        }
+
+        .txn-item {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .04);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: .5rem;
+        }
+
+        .txn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .txn-icon.topup {
+            background: rgba(75, 175, 128, .12);
+        }
+
+        .txn-icon.donation {
+            background: rgba(201, 150, 59, .12);
+        }
+
+        .txn-icon.pending {
+            background: rgba(184, 58, 18, .1);
+        }
+
+        .txn-body {
+            flex: 1;
+        }
+
+        .txn-title {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--parchment);
+            margin-bottom: .1rem;
+        }
+
+        .txn-detail {
+            font-size: .74rem;
+            color: var(--parchment4);
+        }
+
+        .txn-amount {
+            font-family: var(--font-d);
+            font-size: 1.05rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .txn-amount.plus {
+            color: var(--sage-lt);
+        }
+
+        .txn-amount.minus {
+            color: var(--crimson-lt);
+        }
+
+        .txn-amount.pend {
+            color: var(--gold);
+        }
+
+        /* DESTITUTE PROFILE CARD */
+        .dest-profile-card {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 10px;
+            margin-bottom: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .dest-profile-top {
+            padding: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .dest-ava {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(201, 150, 59, .12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .dest-meta {
+            flex: 1;
+        }
+
+        .dest-meta strong {
+            display: block;
+            font-size: .95rem;
+            font-weight: 700;
+            margin-bottom: .15rem;
+        }
+
+        .dest-meta .dm-loc {
+            font-size: .75rem;
+            color: var(--parchment4);
+        }
+
+        .dest-story {
+            padding: .6rem 1.2rem;
+            font-size: .82rem;
+            color: var(--parchment3);
+            line-height: 1.65;
+            border-top: 1px solid rgba(255, 255, 255, .04);
+            max-height: 100px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .dest-info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: .6rem;
+            margin: .6rem 1.2rem;
+        }
+
+        .dest-info-grid .dest-bank {
+            margin: 0;
+        }
+
+        .dest-bank {
+            margin: .8rem 1.2rem;
+            background: rgba(201, 150, 59, .05);
+            border: 1px solid rgba(201, 150, 59, .12);
+            border-radius: 6px;
+            padding: .8rem 1rem;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .dest-bank .db-title {
+            font-size: .66rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: .4rem;
+        }
+
+        .dest-bank .db-row {
+            font-size: .8rem;
+            color: var(--parchment2);
+            line-height: 1.7;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .dest-bank .db-row strong {
+            color: var(--parchment);
+        }
+
+        .dest-actions {
+            padding: .8rem 1.2rem;
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(255, 255, 255, .04);
+            margin-top: auto;
+        }
+
+        /* PINNED INFO */
+        .pin-box {
+            background: rgba(74, 143, 212, .06);
+            border: 1px solid rgba(74, 143, 212, .15);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .pin-box .pin-title {
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--cobalt-lt);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-bottom: .5rem;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+        .pin-box .pin-body {
+            font-size: .82rem;
+            color: var(--parchment2);
+            line-height: 1.8;
+        }
+
+        .pin-box .pin-body strong {
+            color: var(--parchment);
+        }
+
+        .gl-loading {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--parchment4);
+            font-size: .83rem;
+        }
+
+        .gl-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(201, 150, 59, .2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+            margin-right: .4rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .gl-empty {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--parchment4);
+        }
+
+        .gl-empty .e-icon {
+            font-size: 2.5rem;
+            margin-bottom: .7rem;
+            opacity: .4;
+        }
+
+        .gl-empty .e-title {
+            font-family: var(--font-d);
+            font-size: 1rem;
+            color: var(--parchment3);
+            margin-bottom: .3rem;
+        }
+
+        .gl-empty .e-sub {
+            font-size: .8rem;
+            line-height: 1.5;
+        }
+
+        .gl-empty a {
+            color: var(--gold);
+            cursor: pointer;
+        }
+
+        .info-box {
+            background: rgba(201, 150, 59, .06);
+            border: 1px solid rgba(201, 150, 59, .12);
+            border-radius: 6px;
+            padding: .9rem 1.1rem;
+            margin-bottom: 1.2rem;
+            font-size: .83rem;
+            color: var(--parchment2);
+            line-height: 1.65;
+        }
+
+        .info-box strong {
+            color: var(--gold);
+        }
+
+        #gl-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--ink3);
+            border: 1px solid rgba(201, 150, 59, .25);
+            border-radius: 8px;
+            padding: .85rem 1.3rem;
+            font-size: .83rem;
+            z-index: 1000;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all .3s var(--ease);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            max-width: 300px;
+        }
+
+        #gl-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #gl-toast.t-success {
+            border-color: rgba(75, 175, 128, .35);
+        }
+
+        #gl-toast.t-error {
+            border-color: rgba(184, 58, 18, .35);
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #B83A12;
+            color: #fff;
+            font-size: .58rem;
+            font-weight: 700;
+            padding: .12rem .42rem;
+            border-radius: 20px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, .05);
+            margin: 1.2rem 0;
+        }
+
+        @media(max-width:1100px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hamburger button */
+        .sb-hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 0;
+            transition: background .15s;
+            flex-shrink: 0;
+            margin-right: .7rem;
+        }
+
+        .sb-hamburger:hover {
+            background: rgba(201, 150, 59, .12);
+            border-color: rgba(201, 150, 59, .25);
+        }
+
+        .sb-hamburger span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background: var(--parchment2);
+            border-radius: 2px;
+            transition: transform .28s var(--ease), opacity .2s, width .2s;
+            transform-origin: center;
+        }
+
+        .sb-hamburger.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .sb-hamburger.open span:nth-child(2) {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sb-hamburger.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* Sidebar overlay */
+        .sb-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(3px);
+            z-index: 99;
+            opacity: 0;
+            transition: opacity .28s;
+        }
+
+        .sb-overlay.open {
+            opacity: 1;
+        }
+
+        @media(max-width:768px) {
+            .sb-hamburger {
+                display: flex;
+            }
+
+            .sb-overlay {
+                display: block;
+            }
+
+            .gl-sidebar {
+                transform: translateX(-100%);
+                transition: transform .3s var(--ease);
+            }
+
+            .gl-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .gl-main {
+                margin-left: 0;
+            }
+
+            .gl-content {
+                padding: 1rem;
+            }
+
+            .match-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gl-topbar {
+                padding: .75rem 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .welcome {
+                flex-direction: column;
+                gap: .5rem;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gl-form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar-date {
+                display: none;
+            }
+
+            .chat-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .wallet-hero {
+                padding: 1.3rem;
+            }
+
+            .wallet-amount {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media(max-width:480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pay-method {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="gl-sidebar">
+        <div class="sb-brand"><a class="brand-logo" href="index.html">GinjoLinker</a>
+            <div class="brand-sub">Donor Portal</div>
+        </div>
+        <nav style="flex:1;padding:.4rem 0;">
+            <div class="nav-group"><span class="nav-group-label">Overview</span>
+                <div class="nav-link active" onclick="showPanel('home',this)"><span class="nl-icon"
+                        title="Dashboard Home">🏠</span>Dashboard
+                </div>
+                <div class="nav-link" onclick="showPanel('wallet',this)"><span class="nl-icon"
+                        title="My Wallet & Funds">👛</span>My Wallet</div>
+            </div>
+            <div class="nav-group"><span class="nav-group-label">Give</span>
+                <div class="nav-link" onclick="showPanel('find',this)"><span class="nl-icon"
+                        title="Find Recipients to Connect">🔍</span>Find Recipient
+                </div>
+                <div class="nav-link" onclick="showPanel('donate',this)"><span class="nl-icon"
+                        title="Submit Donation Support">❤</span>Donate</div>
+                <div class="nav-link" onclick="showPanel('history',this)"><span class="nl-icon"
+                        title="My Donation History Log">📋</span>Transaction
+                    History
+                </div>
+            </div>
+            <div class="nav-group"><span class="nav-group-label">More</span>
+                <div class="nav-link" onclick="showPanel('messages',this)"><span class="nl-icon"
+                        title="In-App Chat Messaging">💬</span>Messages<span class="nav-badge" id="badge-chat"
+                        style="display:none">0</span></div>
+                <div class="nav-link" onclick="showPanel('stories',this)"><span class="nl-icon"
+                        title="Beneficiary Inspirational Stories">📖</span>Stories</div>
+                <div class="nav-link" onclick="window.open('public-blog.html','_blank')"><span class="nl-icon"
+                        title="View Blog Posts">📝</span>Blog
+                    Posts</div>
+                <div class="nav-link" onclick="showPanel('profile',this)"><span class="nl-icon"
+                        title="Edit My Profile Settings">👤</span>My Profile
+                </div>
+            </div>
+        </nav>
+        <div class="sb-user">
+            <div class="user-pill">
+                <div class="user-ava" id="sb-user-avatar">D</div>
+                <div>
+                    <div class="user-meta-name" id="sb-user-name">Donor</div>
+                    <div class="user-meta-role">Donor Member</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- Sidebar overlay (mobile) -->
+    <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+    <div class="gl-main">
+        <div class="gl-topbar">
+            <button class="sb-hamburger" id="sb-hamburger" aria-label="Toggle menu" onclick="toggleSidebar()">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="topbar-title" id="topbar-title">Dashboard</div>
+            <div class="topbar-right">
+                <span class="topbar-date" id="topbar-date"></span>
+                <button class="theme-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">🌙</button>
+                <div class="notif-wrap">
+                    <button class="notif-btn" onclick="toggleNotif()">🔔<span class="notif-dot"
+                            id="notif-dot"></span></button>
+                    <div class="notif-panel" id="notif-panel">
+                        <div class="np-head"><span class="np-title">Notifications</span><button class="np-clear"
+                                onclick="clearNotifs()">Mark all read</button></div>
+                        <div id="notif-list">
+                            <div class="np-empty">No notifications</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gl-content">
+
+            <!-- DASHBOARD HOME -->
+            <div class="gl-panel active" id="panel-home">
+                <div class="welcome">
+                    <div>
+                        <h2>Welcome back, <em id="wlc-name">Donor</em>.</h2>
+                        <p>Thank you for being part of the Ginjo Kebele support network.</p>
+                    </div>
+                    <div class="welcome-icon">🌟</div>
+                </div>
+                <div id="status-banner-home"></div>
+                <div class="stats-grid">
+                    <div class="stat-card" style="--card-accent:var(--gold)">
+                        <div class="sc-icon">👛</div>
+                        <div class="sc-label">Wallet Balance</div>
+                        <div class="sc-num" id="h-balance" style="font-size:1.6rem">ETB 0</div>
+                        <div class="sc-sub"><a onclick="showPanel('wallet',document.querySelector('[onclick*=wallet]'))"
+                                style="color:var(--gold);cursor:pointer">Top up →</a></div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:var(--sage-lt)">
+                        <div class="sc-icon">❤</div>
+                        <div class="sc-label">Donations Made</div>
+                        <div class="sc-num" id="h-done">—</div>
+                        <div class="sc-sub sc-up">completed</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:var(--cobalt-lt)">
+                        <div class="sc-icon">🔗</div>
+                        <div class="sc-label">Active Matches</div>
+                        <div class="sc-num" id="h-pend">—</div>
+                        <div class="sc-sub">assigned to you</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:var(--crimson-lt)">
+                        <div class="sc-icon">👥</div>
+                        <div class="sc-label">People Helped</div>
+                        <div class="sc-num" id="h-helped">—</div>
+                        <div class="sc-sub">beneficiaries</div>
+                    </div>
+                </div>
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Your Assigned Recipients</div>
+                    <button class="btn btn-primary btn-sm"
+                        onclick="showPanel('donate',document.querySelector('[onclick*=donate]'))">Donate Now →</button>
+                </div>
+                <div id="home-recent"></div>
+            </div>
+
+            <!-- MY WALLET -->
+            <div class="gl-panel" id="panel-wallet">
+                <div class="wallet-hero">
+                    <div class="wallet-label">Available Balance</div>
+                    <div class="wallet-amount" id="w-balance">ETB 0.00</div>
+                    <div class="wallet-sub">Ready to donate to assigned beneficiaries</div>
+                    <div class="wallet-btns">
+                        <button class="btn btn-primary" onclick="openTopUpModal()">+ Top Up Wallet</button>
+                        <button class="btn btn-ghost"
+                            onclick="showPanel('donate',document.querySelector('[onclick*=donate]'))">↓
+                            Donate</button>
+                    </div>
+                </div>
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Wallet Transactions</div>
+                </div>
+                <div id="wallet-txn-list">
+                    <div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>
+                </div>
+            </div>
+
+            <!-- DONATE -->
+            <div class="gl-panel" id="panel-donate">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Donate to Your Recipients</div>
+                </div>
+                <div class="pin-box" style="margin-bottom:1rem;">
+                    <div class="pin-title">📌 Material &amp; Health Donations — Delivery Info</div>
+                    <div class="pin-body">
+                        For <strong>material goods</strong> (food, clothing, household items) and <strong>health
+                            support</strong>
+                        (medication, supplies): each recipient card below shows their specific Kebele and PO Box
+                        delivery
+                        address.<br />
+                        <strong>📦 Central PO Box:</strong> Ginjo Kebele Office, P.O.Box 127, Jimma, Oromia,
+                        Ethiopia<br />
+                        <strong>📞 Kebele Contact:</strong> +251 911 000 001 &nbsp;|&nbsp; <strong>🕐 Hours:</strong>
+                        Mon–Fri,
+                        8am–5pm
+                    </div>
+                </div>
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center;">
+                    <input id="donate-search" class="chat-input" style="max-width:280px; box-sizing:border-box;"
+                        placeholder="Search by name or city…" oninput="filterDonate()">
+                    <select id="donate-filter" class="chat-input" style="max-width:160px; box-sizing:border-box;"
+                        onchange="filterDonate()">
+                        <option value="">All Types</option>
+                        <option value="Finance">💰 Finance</option>
+                        <option value="Health">🏥 Health</option>
+                        <option value="Material">📦 Material</option>
+                    </select>
+                </div>
+                <div id="donate-list">
+                    <div class="gl-loading"><span class="gl-spinner"></span>Loading your matches…</div>
+                </div>
+            </div>
+
+            <!-- TRANSACTION HISTORY -->
+            <div class="gl-panel" id="panel-history">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Transaction History</div>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" id="hf-all"
+                            onclick="filterHistory('all',this)">All</button>
+                        <button class="btn btn-ghost btn-sm" onclick="filterHistory('topup',this)">Top-Ups</button>
+                        <button class="btn btn-ghost btn-sm" onclick="filterHistory('donation',this)">Donations</button>
+                        <button class="btn btn-ghost btn-sm" onclick="printHistory()">🖨 Print</button>
+                    </div>
+                </div>
+                <div class="gl-table-wrap">
+                    <table class="gl-table">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Description</th>
+                                <th>Method / Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hist-tbody">
+                            <tr>
+                                <td colspan="7" class="gl-loading"><span class="gl-spinner"></span>Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- FIND RECIPIENT -->
+            <div class="gl-panel" id="panel-find">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Find a Recipient</div><button class="btn btn-primary btn-sm"
+                        onclick="loadFindPanel()">🔄 Refresh</button>
+                </div>
+                <div class="pin-box" style="margin-bottom:1rem;">
+                    <div class="pin-title">ℹ How It Works</div>
+                    <div class="pin-body">Browse recipients whose needs match your donation types. Click
+                        <strong>"Connect &amp;
+                            Donate"</strong> to create a match — no admin approval needed. The recipient's status
+                        updates
+                        automatically once you donate.
+                    </div>
+                </div>
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+                    <input id="find-search" class="chat-input" style="max-width:280px;"
+                        placeholder="Search by name or city…" oninput="filterFind(this.value)">
+                    <select id="find-filter" class="chat-input" style="max-width:160px;"
+                        onchange="filterFind(document.getElementById('find-search').value)">
+                        <option value="">All Types</option>
+                        <option value="finance">💰 Finance</option>
+                        <option value="health">🏥 Health</option>
+                        <option value="material">📦 Material</option>
+                    </select>
+                </div>
+                <div id="find-list">
+                    <div class="gl-loading"><span class="gl-spinner"></span>Loading recipients…</div>
+                </div>
+            </div>
+
+            <!-- MESSAGES -->
+            <div class="gl-panel" id="panel-messages">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Messages with Admin</div>
+                </div>
+                <div class="chat-box" id="donor-chat-box">
+                    <div class="chat-head">
+                        <div class="chat-head-icon">🛡</div>
+                        <div>
+                            <div class="chat-head-name">GinjoLinker Admin</div>
+                            <div class="chat-head-status">Support &amp; Assistance</div>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="donor-chat-messages">
+                        <div class="chat-empty">Loading messages…</div>
+                    </div>
+                    <div class="chat-input-row">
+                        <input class="chat-input" id="donor-chat-input" placeholder="Type a message…"
+                            onkeydown="if(event.key==='Enter')sendDonorMsg()">
+                        <button class="btn btn-primary btn-sm" onclick="sendDonorMsg()">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STORIES -->
+            <div class="gl-panel" id="panel-stories">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">Beneficiary Stories</div>
+                </div>
+                <div id="stories-list">
+                    <div class="gl-loading"><span class="gl-spinner"></span>Loading stories…</div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div class="gl-panel" id="panel-profile">
+                <div class="gl-section-head">
+                    <div class="gl-section-title">My Profile</div><button class="btn btn-primary btn-sm"
+                        onclick="openModal('modal-edit-profile')">✏ Edit Profile</button>
+                </div>
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <h3>Personal Information</h3>
+                        <div class="profile-row"><span class="pl">Full Name</span><span class="pv" id="p-name">—</span>
+                        </div>
+                        <div class="profile-row"><span class="pl">Email</span><span class="pv" id="p-email">—</span>
+                        </div>
+                        <div class="profile-row"><span class="pl">Phone</span><span class="pv" id="p-phone">—</span>
+                        </div>
+                        <div class="profile-row"><span class="pl">City</span><span class="pv" id="p-city">—</span></div>
+                        <div class="profile-row"><span class="pl">Region</span><span class="pv" id="p-region">—</span>
+                        </div>
+                        <div class="profile-row"><span class="pl">Country</span><span class="pv" id="p-country">—</span>
+                        </div>
+                        <div class="profile-row"><span class="pl">Member Since</span><span class="pv"
+                                id="p-since">—</span></div>
+                        <div class="profile-row"><span class="pl">Account Status</span><span class="pv"
+                                id="p-status">—</span></div>
+                    </div>
+                    <div>
+                        <div class="profile-card" style="margin-bottom:1.2rem">
+                            <h3>Donation Types</h3>
+                            <p style="font-size:.82rem;color:var(--parchment3);margin-bottom:.8rem;">Select the types of
+                                support you
+                                wish to provide:</p>
+                            <div style="display:flex;flex-direction:column;gap:.65rem;margin-top:.4rem;">
+                                <label
+                                    style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem;color:var(--parchment2)">
+                                    <input type="checkbox" id="pt-fi" style="accent-color:var(--gold)"
+                                        onchange="updateDonationType()" />
+                                    💰 Financial Aid
+                                </label>
+                                <label
+                                    style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem;color:var(--parchment2)">
+                                    <input type="checkbox" id="pt-he" style="accent-color:var(--gold)"
+                                        onchange="updateDonationType()" />
+                                    🏥 Health Support
+                                </label>
+                                <label
+                                    style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem;color:var(--parchment2)">
+                                    <input type="checkbox" id="pt-ma" style="accent-color:var(--gold)"
+                                        onchange="updateDonationType()" />
+                                    📦 Material Goods
+                                </label>
+                            </div>
+                        </div>
+                        <div class="profile-card">
+                            <h3>Activity Timeline</h3>
+                            <div class="timeline" id="p-timeline">
+                                <div class="gl-loading" style="padding:.5rem 0"><span class="gl-spinner"></span>Loading…
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:1.2rem">
+                    <button class="btn btn-ghost" onclick="openModal('modal-change-pass')">🔒 Change Password</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL: Top Up Wallet -->
+    <div class="gl-modal-bg" id="modal-topup">
+        <div class="gl-modal" style="max-width:400px">
+            <div class="gl-modal-head">
+                <div class="gl-modal-title">Top Up Wallet</div><button class="gl-modal-close"
+                    onclick="closeModal('modal-topup')">✕</button>
+            </div>
+            <div class="gl-modal-body">
+                <div class="gl-form-group"><label class="gl-label">Amount (ETB)</label><input class="gl-input"
+                        type="number" id="tu-amount" placeholder="e.g. 500" min="1" /></div>
+                <div class="gl-form-group"><label class="gl-label">Payment Method</label>
+                    <div class="pay-method">
+                        <div class="pm-card selected" id="pm-cbe" onclick="selectMethod('CBE')">
+                            <div class="pm-icon">🏦</div>
+                            <div class="pm-name">CBE Transfer</div>
+                            <div class="pm-sub">Commercial Bank</div>
+                        </div>
+                        <div class="pm-card" id="pm-telebirr" onclick="selectMethod('Telebirr')">
+                            <div class="pm-icon">📱</div>
+                            <div class="pm-name">Telebirr</div>
+                            <div class="pm-sub">Mobile Money</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+                    onclick="closeModal('modal-topup')">Cancel</button><button class="btn btn-primary btn-sm"
+                    onclick="submitTopUp()">Top Up Now</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Donate to Destitute -->
+    <div class="gl-modal-bg" id="modal-donate">
+        <div class="gl-modal" style="max-width:480px">
+            <div class="gl-modal-head">
+                <div class="gl-modal-title" id="donate-modal-title">Send Donation</div><button class="gl-modal-close"
+                    onclick="closeModal('modal-donate')">✕</button>
+            </div>
+            <div class="gl-modal-body">
+                <div id="donate-modal-dest" style="margin-bottom:1rem;"></div>
+
+                <!-- Dynamic Form Content for Finance vs Physical -->
+                <div id="donate-form-monetary">
+                    <div class="gl-form-group"><label class="gl-label">Amount (ETB)</label><input class="gl-input"
+                            type="number" id="don-amount" placeholder="e.g. 500" min="1" /></div>
+                    <div style="font-size:.8rem;color:var(--parchment3);margin-bottom:.8rem;">Your wallet balance:
+                        <strong id="don-balance" style="color:var(--gold)">ETB 0</strong>
+                    </div>
+                    <div class="gl-form-group">
+                        <label class="gl-label">Payment Method</label>
+                        <select class="gl-select" id="don-method" style="box-sizing:border-box;width:100%;">
+                            <option value="CBE">CBE Bank Transfer</option>
+                            <option value="Telebirr">Telebirr</option>
+                        </select>
+                    </div>
+                    <div class="gl-form-group"><label class="gl-label">Note (optional)</label><input class="gl-input"
+                            id="don-note" placeholder="e.g. For food and medicine…" /></div>
+                    <div class="info-box"><strong>ℹ Note:</strong> This records the donation in the system. The amount
+                        is deducted
+                        from your wallet. Your physical transfer goes directly to the beneficiary's bank account shown
+                        above.</div>
+                </div>
+
+                <div id="donate-form-physical" style="display:none;">
+                    <div class="gl-form-group">
+                        <label class="gl-label">Physical Donation Type *</label>
+                        <select class="gl-select" id="don-item-type" style="box-sizing:border-box;width:100%;">
+                            <option value="Material">Material Goods</option>
+                            <option value="Health">Health Support</option>
+                        </select>
+                    </div>
+                    <div class="gl-form-group"><label class="gl-label">Donation Item / Name *</label><input
+                            class="gl-input" id="don-item"
+                            placeholder="e.g. Grade 4 Textbooks, Warm blankets, Amoxicillin" /></div>
+                    <div class="gl-form-group"><label class="gl-label">Quantity *</label><input class="gl-input"
+                            id="don-qty" placeholder="e.g. 5 packs, 2 boxes, 1 set" /></div>
+                    <div class="gl-form-group"><label class="gl-label">Optional Description / Details</label><textarea
+                            class="gl-input" id="don-desc"
+                            style="height:60px;padding:.5rem;font-family:inherit;width:100%;box-sizing:border-box;background:var(--ink4);border:1px solid rgba(255,255,255,.08);color:var(--parchment);"
+                            placeholder="e.g. Expiry date, size, or specific drop-off details…"></textarea></div>
+                    <div class="info-box" style="border-color:rgba(74,143,212,.2);background:rgba(74,143,212,.04)">
+                        <strong>📦
+                            Material &amp; Health Support:</strong> Record the item details above. Drop off the physical
+                        items at the
+                        Kebele Office or mail to their PO Box address. The admin will verify and complete your donation
+                        upon
+                        arrival.
+                    </div>
+                </div>
+
+            </div>
+            <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+                    onclick="closeModal('modal-donate')">Cancel</button><button class="btn btn-primary btn-sm"
+                    id="donate-submit-btn" onclick="submitDonation()">Send Donation</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Edit Profile -->
+    <div class="gl-modal-bg" id="modal-edit-profile">
+        <div class="gl-modal">
+            <div class="gl-modal-head">
+                <div class="gl-modal-title">Edit Profile</div><button class="gl-modal-close"
+                    onclick="closeModal('modal-edit-profile')">✕</button>
+            </div>
+            <div class="gl-modal-body">
+                <div class="gl-form-row">
+                    <div class="gl-form-group"><label class="gl-label">First Name</label><input class="gl-input"
+                            id="ep-fn" placeholder="First name" /></div>
+                    <div class="gl-form-group"><label class="gl-label">Middle Name</label><input class="gl-input"
+                            id="ep-mn" placeholder="Middle name" /></div>
+                </div>
+                <div class="gl-form-row">
+                    <div class="gl-form-group"><label class="gl-label">Last Name</label><input class="gl-input"
+                            id="ep-ln" placeholder="Last name" /></div>
+                    <div class="gl-form-group">
+                        <label class="gl-label">Phone</label>
+                        <div style="display:flex; gap:.4rem;">
+                            <select id="ep-country-code" class="gl-select"
+                                style="max-width:115px; padding-right:1.3rem; flex-shrink:0; font-size:.8rem; box-sizing:border-box;">
+                                <option value="+251">+251 (ET)</option>
+                                <option value="+1">+1 (US/CA)</option>
+                                <option value="+44">+44 (GB)</option>
+                                <option value="+971">+971 (AE)</option>
+                                <option value="+966">+966 (SA)</option>
+                                <option value="+254">+254 (KE)</option>
+                                <option value="+256">+256 (UG)</option>
+                                <option value="+255">+255 (TZ)</option>
+                                <option value="+27">+27 (ZA)</option>
+                                <option value="+91">+91 (IN)</option>
+                                <option value="+49">+49 (DE)</option>
+                                <option value="+33">+33 (FR)</option>
+                                <option value="+39">+39 (IT)</option>
+                                <option value="+34">+34 (ES)</option>
+                                <option value="+31">+31 (NL)</option>
+                                <option value="+41">+41 (CH)</option>
+                                <option value="+46">+46 (SE)</option>
+                                <option value="+47">+47 (NO)</option>
+                                <option value="+45">+45 (DK)</option>
+                                <option value="+353">+353 (IE)</option>
+                                <option value="+61">+61 (AU)</option>
+                                <option value="+64">+64 (NZ)</option>
+                                <option value="+81">+81 (JP)</option>
+                                <option value="+82">+82 (KR)</option>
+                                <option value="+86">+86 (CN)</option>
+                                <option value="+65">+65 (SG)</option>
+                                <option value="+60">+60 (MY)</option>
+                                <option value="+90">+90 (TR)</option>
+                                <option value="+20">+20 (EG)</option>
+                                <option value="+974">+974 (QA)</option>
+                                <option value="+965">+965 (KW)</option>
+                                <option value="+968">+968 (OM)</option>
+                                <option value="+973">+973 (BH)</option>
+                                <option value="+234">+234 (NG)</option>
+                                <option value="+233">+233 (GH)</option>
+                                <option value="+212">+212 (MA)</option>
+                            </select>
+                            <input class="gl-input" id="ep-phone" placeholder="9…" style="flex:1;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="gl-form-row">
+                    <div class="gl-form-group"><label class="gl-label">City</label><input class="gl-input" id="ep-city"
+                            placeholder="Jimma" /></div>
+                    <div class="gl-form-group"><label class="gl-label">Region</label><input class="gl-input"
+                            id="ep-region" placeholder="Oromia" /></div>
+                </div>
+                <div class="gl-form-group"><label class="gl-label">Country</label><input class="gl-input"
+                        id="ep-country" placeholder="Ethiopia" /></div>
+                <div class="gl-form-group"><label class="gl-label">Bio / Note</label><textarea class="gl-textarea"
+                        id="ep-bio" placeholder="Tell us about yourself…"></textarea></div>
+            </div>
+            <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+                    onclick="closeModal('modal-edit-profile')">Cancel</button><button class="btn btn-primary btn-sm"
+                    onclick="submitEditProfile()">Save Changes</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Change Password -->
+    <div class="gl-modal-bg" id="modal-change-pass">
+        <div class="gl-modal">
+            <div class="gl-modal-head">
+                <div class="gl-modal-title">Change Password</div><button class="gl-modal-close"
+                    onclick="closeModal('modal-change-pass')">✕</button>
+            </div>
+            <div class="gl-modal-body">
+                <div class="gl-form-group"><label class="gl-label">New Password (min 8 characters)</label><input
+                        class="gl-input" type="password" id="cp-pass" placeholder="••••••••"
+                        oninput="strengthCheck(this.value)" autocomplete="new-password" />
+                    <div class="strength-wrap">
+                        <div class="strength-bar" id="cp-sbar"></div>
+                    </div>
+                </div>
+                <div class="gl-form-group"><label class="gl-label">Confirm New Password</label><input class="gl-input"
+                        type="password" id="cp-confirm" placeholder="••••••••" autocomplete="new-password" /></div>
+                <div id="cp-alert" style="font-size:.82rem;color:var(--crimson-lt);display:none;margin-top:.5rem;">
+                </div>
+            </div>
+            <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+                    onclick="closeModal('modal-change-pass')">Cancel</button><button class="btn btn-primary btn-sm"
+                    onclick="submitChangePass()">Update Password</button></div>
+        </div>
+    </div>
+
+    <div id="gl-toast"><span class="t-icon"></span><span class="t-text"></span></div>
+
+    <script>
+        const API = (window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost') + '/ginjo-linker/backend/';
+        const user = JSON.parse(localStorage.getItem('gl_user') || 'null');
+        if (!user || user.role !== 'affluent') window.location.href = 'login.html';
+
+        document.getElementById('sb-user-name').textContent = user.name;
+        document.getElementById('sb-user-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('wlc-name').textContent = user.name.split(' ')[0];
+        document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-ET', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+        // THEME
+        const savedTheme = localStorage.getItem('gl_theme') || 'dark';
+        if (savedTheme === 'light') { document.body.classList.add('light-mode'); document.getElementById('theme-btn').textContent = '☀️'; }
+        function toggleTheme() { const isLight = document.body.classList.toggle('light-mode'); localStorage.setItem('gl_theme', isLight ? 'light' : 'dark'); document.getElementById('theme-btn').textContent = isLight ? '☀️' : '🌙'; }
+
+        let myMatches = [], walletData = { balance: 0, transactions: [] }, histFilter = 'all', donatingMatch = null, selectedMethod = 'CBE', loadedDonateDetails = [];
+
+        function toast(msg, type = 'success') { const t = document.getElementById('gl-toast'); t.querySelector('.t-icon').textContent = type === 'success' ? '✓' : '✕'; t.querySelector('.t-text').textContent = msg; t.className = 'show t-' + type; clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 3500); }
+        function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('en-ET', { day: 'numeric', month: 'short', year: 'numeric' }); }
+        function fmtDateTime(d) { if (!d) return '—'; return new Date(d).toLocaleString('en-ET', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+        function fmtCurrency(n) { return 'ETB ' + (parseFloat(n || 0)).toLocaleString('en-ET', { minimumFractionDigits: 2 }); }
+        function statusBadge(s) { const m = { proposed: 'b-gold', accepted: 'b-blue', completed: 'b-green', cancelled: 'b-gray' }; const i = { proposed: '⏳', accepted: '✓', completed: '★', cancelled: '✕' }; return `<span class="badge ${m[s] || 'b-gray'}">${i[s] || ''} ${s}</span>`; }
+        function typePills(f, h, m) { let s = ''; if (f) s += '<span class="badge b-gold">💰 Finance</span> '; if (h) s += '<span class="badge b-blue">🏥 Health</span> '; if (m) s += '<span class="badge b-green">📦 Material</span>'; return s || '<span style="color:var(--parchment4)">—</span>'; }
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+            if (id === 'modal-change-pass') {
+                const p1 = document.getElementById('cp-pass');
+                const p2 = document.getElementById('cp-confirm');
+                if (p1) { p1.value = ''; p1.removeAttribute('value'); }
+                if (p2) { p2.value = ''; p2.removeAttribute('value'); }
+                const bar = document.getElementById('cp-sbar');
+                if (bar) bar.style.width = '0';
+                const alert = document.getElementById('cp-alert');
+                if (alert) alert.style.display = 'none';
+            }
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'modal-change-pass') {
+                const p1 = document.getElementById('cp-pass');
+                const p2 = document.getElementById('cp-confirm');
+                if (p1) { p1.value = ''; p1.removeAttribute('value'); }
+                if (p2) { p2.value = ''; p2.removeAttribute('value'); }
+            }
+        }
+        function logout() {
+            localStorage.removeItem('gl_user');
+            sessionStorage.clear();
+            fetch(API + 'auth/logout.php', { method: 'POST' })
+                .catch(() => { })
+                .finally(() => {
+                    window.location.href = 'login.html';
+                });
+        }
+        async function api(path, method = 'GET', body = null) { const opts = { method, headers: { 'Content-Type': 'application/json' } }; if (body) opts.body = JSON.stringify(body); const res = await fetch(API + path, opts); return res.json(); }
+
+        function renderBanner() { const banners = { pending: `<div class="status-banner sb-pending">⏳ <span>Your account is <strong>pending admin review</strong>. Contact admin if this persists.</span></div>`, active: `<div class="status-banner sb-active">✓ <span>Your account is <strong>active</strong>. You can find recipients and donate.</span></div>`, inactive: `<div class="status-banner sb-inactive">✕ <span>Your account has been <strong>deactivated</strong>. Contact the admin.</span></div>` }; document.getElementById('status-banner-home').innerHTML = banners[user.status] || ''; }
+        renderBanner();
+
+        // PANEL NAV
+        const panelTitles = { home: 'Dashboard', wallet: 'My Wallet', find: 'Find a Recipient', donate: 'Donate', history: 'Transaction History', messages: 'Messages', stories: 'Beneficiary Stories', profile: 'My Profile' };
+        function showPanel(name, el) {
+            document.querySelectorAll('.gl-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('panel-' + name)?.classList.add('active');
+            if (el) el.classList.add('active');
+            document.getElementById('topbar-title').textContent = panelTitles[name] || name;
+            if (name === 'wallet') loadWallet();
+            if (name === 'donate') loadDonatePanel();
+            if (name === 'find') loadFindPanel();
+            if (name === 'history') loadHistory();
+            if (name === 'stories') loadStories();
+            if (name === 'profile') loadProfile();
+            if (name === 'messages') loadDonorChat();
+        }
+
+        // NOTIFICATIONS
+        function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+        document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) document.getElementById('notif-panel').classList.remove('open'); });
+        async function loadNotifications() {
+            try {
+                const data = await api(`notifications/index.php?role=affluent&user_id=${user.id}`);
+                const notifs = data.data?.notifications || [];
+                const unread = data.data?.unread || 0;
+                const dot = document.getElementById('notif-dot');
+                if (unread > 0) { dot.textContent = unread; dot.style.display = 'flex'; } else dot.style.display = 'none';
+                const list = document.getElementById('notif-list');
+                if (!notifs.length) { list.innerHTML = '<div class="np-empty">No notifications</div>'; return; }
+                list.innerHTML = notifs.map(n => `<div class="np-item ${n.Is_Read ? '' : 'unread'}"><div class="np-item-title">${n.Title}</div><div class="np-item-msg">${n.Message}</div><div class="np-item-time">${fmtDateTime(n.Created_At)}</div></div>`).join('');
+            } catch { }
+        }
+        async function clearNotifs() { await api('notifications/index.php', 'PUT', { role: 'affluent', user_id: user.id }); loadNotifications(); toast('Notifications cleared ✓'); }
+        async function loadChatBadge() {
+            try {
+                const data = await api(`chat/index.php?unread=1&role=affluent&user_id=${user.id}`);
+                const count = parseInt(data.data?.cnt || 0);
+                const badge = document.getElementById('badge-chat');
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (e) { }
+        }
+        setInterval(() => { loadNotifications(); loadChatBadge(); }, 30000); loadNotifications(); loadChatBadge();
+
+        // HOME
+        async function loadHome() {
+            try {
+                const [matchData, walData] = await Promise.all([api('match/index.php'), api(`wallet/index.php?affluent_id=${user.id}`)]);
+                myMatches = (matchData.data || []).filter(m => m.Affluent_ID == user.id);
+                walletData = walData.data || { balance: 0, transactions: [] };
+                const bal = parseFloat(walletData.balance || 0);
+                document.getElementById('h-balance').textContent = fmtCurrency(bal);
+                const done = myMatches.filter(m => m.Status === 'completed');
+                const active = myMatches.filter(m => ['proposed', 'accepted'].includes(m.Status));
+                document.getElementById('h-done').textContent = walletData.transactions?.filter(t => t.Txn_Type === 'donation' && t.Status === 'completed').length || done.length;
+                document.getElementById('h-pend').textContent = active.length;
+                document.getElementById('h-helped').textContent = done.length + (walletData.transactions?.filter(t => t.Txn_Type === 'donation' && t.Destitute_ID).length || 0);
+                const container = document.getElementById('home-recent');
+                if (!myMatches.length) { container.innerHTML = `<div class="gl-empty"><div class="e-icon">🔗</div><div class="e-title">No recipients matched yet.</div><div class="e-sub">Go to <a onclick="showPanel('find',document.querySelector('[onclick*=find]'))" style="color:var(--gold);cursor:pointer">Find a Recipient</a> to browse and connect with someone in need.</div></div>`; return; }
+                container.innerHTML = `<div class="match-grid">${myMatches.slice(0, 4).map(m => `<div class="mc"><div class="mc-top"><div class="mc-av">👤</div><div class="mc-meta"><strong>${m.Destitute_Name || 'Recipient'}</strong><span>Match #${m.Match_ID}</span></div></div><div style="margin-bottom:.4rem">${typePills(m.Match_Type === 'Finance', m.Match_Type === 'Health', m.Match_Type === 'Material')}</div><div class="mc-footer">${statusBadge(m.Status)}<span style="font-size:.7rem;color:var(--parchment4)">${fmtDate(m.Matched_At)}</span></div></div>`).join('')}</div>`;
+            } catch (e) { document.getElementById('home-recent').innerHTML = `<div class="gl-empty"><div class="e-icon">⚠</div><div class="e-title">Could not load data.</div><div class="e-sub">Make sure XAMPP is running.</div></div>`; }
+        }
+
+        // WALLET
+        async function loadWallet() {
+            try {
+                const data = await api(`wallet/index.php?affluent_id=${user.id}`);
+                walletData = data.data || { balance: 0, transactions: [] };
+                document.getElementById('w-balance').textContent = fmtCurrency(walletData.balance || 0);
+                renderWalletTxns(walletData.transactions || []);
+            } catch { document.getElementById('wallet-txn-list').innerHTML = '<div class="gl-empty"><div class="e-icon">⚠</div><div class="e-title">Could not load wallet.</div></div>'; }
+        }
+        function getPhysicalQty(t) {
+            if (t.Quantity && t.Unit) {
+                return `${t.Quantity} ${t.Unit}`;
+            }
+            if (t.Note) {
+                const match = t.Note.match(/Qty:\s*([^|]+)/i);
+                if (match) return match[1].trim();
+            }
+            return t.Method || 'Physical Donation';
+        }
+        function renderWalletTxns(txns) {
+            const el = document.getElementById('wallet-txn-list');
+            // Filter out physical/material/health support donations (t.Amount = 0 or t.Quantity > 0)
+            const filteredTxns = txns.filter(t => {
+                const isPhysical = t.Txn_Type === 'donation' && (parseFloat(t.Amount) === 0 || t.Quantity > 0);
+                return !isPhysical;
+            });
+            if (!filteredTxns.length) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">👛</div><div class="e-title">No transactions yet.</div><div class="e-sub">Top up your wallet to get started.</div></div>'; return; }
+            el.innerHTML = filteredTxns.map(t => {
+                const isTop = t.Txn_Type === 'topup';
+                const isPend = t.Status === 'pending';
+                const iconClass = isPend ? 'pending' : isTop ? 'topup' : 'donation';
+                const icon = isPend ? '⏳' : isTop ? '⬆️' : '❤';
+                const desc = isTop ? `Wallet top-up via ${t.Method}` : `Donation to ${t.Destitute_Name || 'beneficiary'}`;
+                const amt = isTop ? (isPend ? `<span class="txn-amount pend">+${fmtCurrency(t.Amount)} <span style="font-size:.65rem">pending</span></span>` : `<span class="txn-amount plus">+${fmtCurrency(t.Amount)}</span>`) : `<span class="txn-amount minus">-${fmtCurrency(t.Amount)}</span>`;
+                const statusBadgeStr = isPend ? '<span class="badge b-gold">⏳ pending</span>' : t.Status === 'completed' ? '<span class="badge b-green">★ completed</span>' : '<span class="badge b-red">✕ failed</span>';
+                const receiptBtn = t.Status === 'completed' ? `<button class="btn btn-xs btn-ghost" onclick="printReceipt(${t.Transaction_ID})" title="Print Receipt">📄</button>` : '';
+                return `<div class="txn-item"><div class="txn-icon ${iconClass}">${icon}</div><div class="txn-body"><div class="txn-title">${desc}</div><div class="txn-detail">${fmtDateTime(t.Created_At)} · ${t.Reference || '—'} · ${statusBadgeStr}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;">${amt}${receiptBtn}</div></div>`;
+            }).join('');
+        }
+
+        // TOP UP
+        function selectMethod(method) {
+            selectedMethod = method;
+            document.getElementById('pm-cbe').classList.toggle('selected', method === 'CBE');
+            document.getElementById('pm-telebirr').classList.toggle('selected', method === 'Telebirr');
+        }
+        function openTopUpModal() { document.getElementById('tu-amount').value = ''; selectMethod('CBE'); openModal('modal-topup'); }
+        async function submitTopUp() {
+            const amount = parseFloat(document.getElementById('tu-amount').value);
+            if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+            const btn = document.querySelector('#modal-topup .btn-primary');
+            btn.disabled = true; btn.textContent = 'Please wait…';
+            const data = await api('wallet/index.php', 'POST', { action: 'topup', affluent_id: parseInt(user.id), amount, method: selectedMethod });
+            btn.disabled = false; btn.textContent = 'Top Up Now';
+            if (data.success) {
+                walletData.balance = data.data?.new_balance || walletData.balance;
+                document.getElementById('w-balance').textContent = fmtCurrency(walletData.balance);
+                document.getElementById('h-balance').textContent = fmtCurrency(walletData.balance);
+                toast('Wallet topped up! +' + fmtCurrency(amount) + ' added. ✓');
+                closeModal('modal-topup');
+                loadWallet();
+                loadNotifications();
+            } else toast(data.message, 'error');
+        }
+
+        // DONATE PANEL
+        // DONATE PANEL
+        async function loadDonatePanel() {
+            const el = document.getElementById('donate-list');
+            el.innerHTML = '<div class="gl-loading"><span class="gl-spinner"></span>Loading your matches…</div>';
+            try {
+                const [matchData, wData] = await Promise.all([api('match/index.php'), api(`wallet/index.php?affluent_id=${user.id}`)]);
+                myMatches = (matchData.data || []).filter(m => m.Affluent_ID == user.id);
+                walletData = wData.data || { balance: 0, transactions: [] };
+                if (!myMatches.length) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">❤</div><div class="e-title">No recipients matched yet.</div><div class="e-sub">Use <strong>Find a Recipient</strong> from the menu to connect with someone in need!</div></div>'; return; }
+
+                // Fetch details
+                const details = await Promise.all(myMatches.map(m => api('destitute/index.php?id=' + m.Destitute_ID).catch(() => null)));
+
+                loadedDonateDetails = myMatches.map((m, i) => {
+                    return {
+                        match: m,
+                        destitute: details[i]?.data
+                    };
+                });
+
+                renderDonateList();
+            } catch (e) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">⚠</div><div class="e-title">Could not load.</div></div>'; }
+        }
+
+        function renderDonateList() {
+            const el = document.getElementById('donate-list');
+            const searchVal = document.getElementById('donate-search')?.value.trim().toLowerCase() || '';
+            const filterVal = document.getElementById('donate-filter')?.value || '';
+
+            const filtered = loadedDonateDetails.filter(item => {
+                const m = item.match;
+                const d = item.destitute;
+
+                if (searchVal) {
+                    const nameStr = d ? `${d.F_name} ${d.M_name || ''} ${d.L_name}`.toLowerCase() : (m.Destitute_Name || '').toLowerCase();
+                    const cityStr = (d?.City || 'Ginjo').toLowerCase();
+                    if (!nameStr.includes(searchVal) && !cityStr.includes(searchVal)) {
+                        return false;
+                    }
+                }
+
+                if (filterVal) {
+                    if (m.Match_Type !== filterVal) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                el.innerHTML = '<div class="gl-empty"><div class="e-icon">🔍</div><div class="e-title">No matching recipients found.</div></div>';
+                return;
+            }
+
+            const bal = parseFloat(walletData.balance || 0);
+            el.innerHTML = `<div class="match-grid">${filtered.map(item => {
+                const m = item.match;
+                const d = item.destitute;
+                const isFinance = m.Match_Type === 'Finance';
+                let bankSection = '';
+                if (isFinance && d) {
+                    if (d.CBE_Account) { bankSection += `<div class="dest-bank"><div class="db-title">💳 CBE Bank Account (Direct Transfer)</div><div class="db-row">Account No: <strong>${d.CBE_Account}</strong></div><div class="db-row">Account Name: <strong>${d.CBE_Account_Name || d.F_name + ' ' + d.L_name}</strong></div></div>`; }
+                    if (d.Telebirr_No) { bankSection += `<div class="dest-bank" style="margin-top:.4rem"><div class="db-title">📱 Telebirr</div><div class="db-row">Telebirr No: <strong>${d.Telebirr_No}</strong></div></div>`; }
+                    if (!d.CBE_Account && !d.Telebirr_No) { bankSection = '<div class="dest-bank"><div class="db-title">💳 Payment Info</div><div class="db-row" style="color:var(--gold)">Contact admin for payment details.</div></div>'; }
+                } else if (!isFinance) {
+                    const recipName = d ? d.F_name + ' ' + (d.M_name ? d.M_name + ' ' : '') + d.L_name : m.Destitute_Name || 'Recipient';
+                    const recipKebele = d?.Kebele || 'Ginjo Kebele';
+                    const recipCity = d?.City || 'Jimma';
+                    const recipZone = d?.Zone || 'Jimma Zone';
+                    const recipAddress = d?.Address || '';
+                    const recipPhone = d?.Phone_No || '';
+                    bankSection = `<div class="dest-bank" style="border-color:rgba(74,143,212,.2);background:rgba(74,143,212,.04)"><div class="db-title" style="color:var(--cobalt-lt)">📦 Delivery Address — Send to Kebele PO Box</div><div class="db-row"><strong>Recipient:</strong> ${recipName}</div><div class="db-row"><strong>Kebele:</strong> ${recipKebele}</div><div class="db-row"><strong>City / Zone:</strong> ${recipCity}, ${recipZone}</div>${recipAddress ? `<div class="db-row"><strong>Address:</strong> ${recipAddress}</div>` : ''}<div class="db-row"><strong>PO Box:</strong> Ginjo Kebele Office, P.O.Box 127, Jimma, Oromia</div>${recipPhone ? `<div class="db-row"><strong>Recipient Phone:</strong> ${recipPhone}</div>` : ''}<div class="db-row" style="color:var(--parchment4);font-size:.78rem">📞 Kebele Office: +251 911 000 001 &nbsp;|&nbsp; Mon–Fri, 8am–5pm</div></div>`;
+                }
+                return `<div class="dest-profile-card">
+        <div class="dest-profile-top">
+          <div class="dest-ava">👤</div>
+          <div class="dest-meta">
+            <strong>${d ? d.F_name + ' ' + (d.M_name || '') + ' ' + d.L_name : m.Destitute_Name || 'Recipient'}</strong>
+            <div class="dm-loc">📍 ${d?.City || 'Ginjo'}, ${d?.Zone || 'Jimma Zone'} · Age ${d?.Age || '—'} · ${typePills(m.Match_Type === 'Finance', m.Match_Type === 'Health', m.Match_Type === 'Material')}</div>
+            <div style="margin-top:.4rem">${statusBadge(m.Status)}</div>
+          </div>
+        </div>
+        ${d?.Story ? `<div class="dest-story">${d.Story}</div>` : ''}
+        ${bankSection ? `<div class="dest-info-grid">${bankSection}</div>` : ''}
+        <div class="dest-actions" style="display:flex; gap:.4rem; width:100%; box-sizing:border-box;">
+          ${isFinance
+                        ? `<button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="openDonateModal(${m.Match_ID},${m.Destitute_ID},'${(d ? d.F_name + ' ' + d.L_name : m.Destitute_Name || 'Recipient').replace(/'/g, "\\'")}')">💰 Donate from Wallet</button>`
+                        : `<button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="openPhysicalDonateModal(${m.Match_ID},${m.Destitute_ID},'${(d ? d.F_name + ' ' + d.L_name : m.Destitute_Name || 'Recipient').replace(/'/g, "\\'")}', '${m.Match_Type}')">📦 Submit Physical Donation</button>`
+                    }
+          <button class="btn btn-ghost btn-sm" style="flex:1; justify-content:center;" onclick="showPanel('messages',document.querySelector('[onclick*=messages]'))">💬 Message Admin</button>
+        </div>
+      </div>`;
+            }).join('')}</div>`;
+        }
+
+        function filterDonate() {
+            renderDonateList();
+        }
+
+        let currentDonationType = 'Finance';
+
+        function openDonateModal(matchId, destitId, name) {
+            currentDonationType = 'Finance';
+            donatingMatch = { matchId, destitId };
+            document.getElementById('don-amount').value = '';
+            document.getElementById('don-note').value = '';
+            document.getElementById('don-balance').textContent = fmtCurrency(walletData.balance || 0);
+
+            document.getElementById('donate-modal-title').textContent = 'Send Financial Donation';
+            document.getElementById('donate-form-monetary').style.display = 'block';
+            document.getElementById('donate-form-physical').style.display = 'none';
+
+            document.getElementById('donate-modal-dest').innerHTML = `<div style="background:rgba(201,150,59,.06);border:1px solid rgba(201,150,59,.12);border-radius:6px;padding:.8rem 1rem;font-size:.84rem"><strong style="color:var(--gold)">Recipient:</strong> ${name}</div>`;
+            openModal('modal-donate');
+        }
+
+        function openPhysicalDonateModal(matchId, destitId, name, matchType) {
+            currentDonationType = matchType; // 'Material' or 'Health'
+            donatingMatch = { matchId, destitId };
+            document.getElementById('don-item').value = '';
+            document.getElementById('don-qty').value = '';
+            document.getElementById('don-desc').value = '';
+            document.getElementById('don-item-type').value = matchType === 'Health' ? 'Health' : 'Material';
+
+            document.getElementById('donate-modal-title').textContent = `Submit ${matchType} Donation`;
+            document.getElementById('donate-form-monetary').style.display = 'none';
+            document.getElementById('donate-form-physical').style.display = 'block';
+
+            document.getElementById('donate-modal-dest').innerHTML = `<div style="background:rgba(201,150,59,.06);border:1px solid rgba(201,150,59,.12);border-radius:6px;padding:.8rem 1rem;font-size:.84rem"><strong style="color:var(--gold)">Recipient:</strong> ${name}</div>`;
+            openModal('modal-donate');
+        }
+
+        async function submitDonation() {
+            if (!donatingMatch) { return; }
+            const btn = document.getElementById('donate-submit-btn');
+
+            if (currentDonationType === 'Finance') {
+                const amount = parseFloat(document.getElementById('don-amount').value);
+                const note = document.getElementById('don-note').value.trim();
+                const method = document.getElementById('don-method').value;
+                if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+                if (amount > (walletData.balance || 0)) { toast('Insufficient wallet balance. Please top up first.', 'error'); return; }
+
+                if (!confirm(`Are you sure you want to donate ETB ${amount.toLocaleString()}?`)) return;
+
+                btn.disabled = true; btn.textContent = 'Processing…';
+                try {
+                    const data = await api('wallet/index.php', 'POST', { action: 'donate', affluent_id: parseInt(user.id), destitute_id: donatingMatch.destitId, match_id: donatingMatch.matchId, amount, note, method });
+                    if (data.success) {
+                        walletData.balance = data.data?.new_balance || 0;
+                        toast('Donation recorded successfully ✓');
+                        closeModal('modal-donate');
+                        loadDonatePanel();
+                        loadWallet();
+                        loadNotifications();
+                    } else toast(data.message, 'error');
+                } catch (e) {
+                    toast('Connection error.', 'error');
+                } finally {
+                    btn.disabled = false; btn.textContent = 'Send Donation';
+                }
+            } else {
+                // Physical donation
+                const item = document.getElementById('don-item').value.trim();
+                const qty = document.getElementById('don-qty').value.trim();
+                const desc = document.getElementById('don-desc').value.trim();
+
+                if (!item) { toast('Please enter the donation item name.', 'error'); return; }
+                if (!qty) { toast('Please enter the quantity.', 'error'); return; }
+
+                // Parse quantity and unit
+                const qtyMatch = qty.match(/^(\d+)\s*(.*)$/);
+                let quantity = 0;
+                let unit = qty;
+                if (qtyMatch) {
+                    quantity = parseInt(qtyMatch[1], 10);
+                    unit = qtyMatch[2].trim() || 'items';
+                } else {
+                    quantity = parseInt(qty, 10);
+                    if (isNaN(quantity)) {
+                        quantity = 1;
+                        unit = qty;
+                    } else {
+                        unit = qty.replace(String(quantity), '').trim() || 'items';
+                    }
+                }
+
+                // Construct a structured note for backend recording
+                const note = `Item: ${item} | Qty: ${qty}` + (desc ? ` | Details: ${desc}` : '');
+                const itemType = document.getElementById('don-item-type').value;
+                const method = itemType === 'Health' ? 'Health Aid' : 'Material Goods';
+
+                if (!confirm(`Are you sure you want to donate ${qty} ${item}?`)) return;
+
+                btn.disabled = true; btn.textContent = 'Submitting…';
+                try {
+                    const data = await api('wallet/index.php', 'POST', { action: 'donate', affluent_id: parseInt(user.id), destitute_id: donatingMatch.destitId, match_id: donatingMatch.matchId, amount: 0, note, method, quantity, unit });
+                    if (data.success) {
+                        toast(`${itemType === 'Health' ? 'Health Support' : 'Material Goods'} donation recorded! Please mail or drop off the item. ✓`);
+                        closeModal('modal-donate');
+                        loadDonatePanel();
+                        loadWallet();
+                        loadNotifications();
+                    } else toast(data.message, 'error');
+                } catch (e) {
+                    toast('Connection error.', 'error');
+                } finally {
+                    btn.disabled = false; btn.textContent = 'Send Donation';
+                }
+            }
+        }
+
+        // HISTORY
+        async function loadHistory() {
+            try {
+                const data = await api(`wallet/index.php?affluent_id=${user.id}`);
+                walletData = data.data || { balance: 0, transactions: [] };
+                renderHistory(walletData.transactions || []);
+            } catch { }
+        }
+        function renderHistory(txns) {
+            const filtered = histFilter === 'all' ? txns : txns.filter(t => t.Txn_Type === histFilter);
+            const tbody = document.getElementById('hist-tbody');
+            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="gl-empty"><div class="e-icon">📋</div><div class="e-title">No records.</div></div></td></tr>`; return; }
+            tbody.innerHTML = filtered.map(t => {
+                const isTop = t.Txn_Type === 'topup';
+                const isPhysical = t.Txn_Type === 'donation' && (parseFloat(t.Amount) === 0 || t.Quantity > 0);
+                const desc = isTop ? `Top-up via ${t.Method}` : (isPhysical && t.Note ? `Physical Donation: ${t.Note}` : `Donation to ${t.Destitute_Name || '—'}`);
+                const amtCol = isTop ? `<span style="color:var(--sage-lt)">+${fmtCurrency(t.Amount)}</span>` : (isPhysical ? `<span style="color:var(--cobalt-lt)">${getPhysicalQty(t)}</span>` : `<span style="color:var(--crimson-lt)">-${fmtCurrency(t.Amount)}</span>`);
+                const st = t.Status;
+                const sb = st === 'completed' ? '<span class="badge b-green">★ completed</span>' : st === 'pending' ? '<span class="badge b-gold">⏳ pending</span>' : '<span class="badge b-red">✕ failed</span>';
+                const action = st === 'completed' ? `<button class="btn btn-xs btn-primary" onclick="printReceipt(${t.Transaction_ID})">Receipt</button>` : '—';
+                return `<tr><td style="font-size:.72rem;color:var(--parchment4)">${t.Reference || '—'}</td><td><strong>${desc}</strong></td><td>${t.Method || t.Txn_Type}</td><td>${amtCol}</td><td>${sb}</td><td style="font-size:.72rem;color:var(--parchment4)">${fmtDateTime(t.Created_At)}</td><td>${action}</td></tr>`;
+            }).join('');
+        }
+        function filterHistory(f, btn) { histFilter = f; document.querySelectorAll('#panel-history .btn').forEach(b => b.className = 'btn btn-ghost btn-sm'); btn.className = 'btn btn-primary btn-sm'; renderHistory(walletData.transactions || []); }
+        function printReceipt(txnId) {
+            const t = walletData.transactions.find(x => x.Transaction_ID == txnId);
+            if (!t) return;
+            const isPhysical = t.Txn_Type === 'donation' && (parseFloat(t.Amount) === 0 || t.Quantity > 0);
+            const amountBoxHtml = isPhysical
+                ? `<div class="amount-box"><div class="amount-label">Donated Material / Health Support</div><div class="amount-value" style="font-size:20px;color:#C9963B;">${t.Note} (${getPhysicalQty(t)})</div></div>`
+                : `<div class="amount-box"><div class="amount-label">Total Amount Donated</div><div class="amount-value">${fmtCurrency(t.Amount)}</div></div>`;
+            const supportTypeVal = isPhysical ? 'PHYSICAL AID' : t.Txn_Type.toUpperCase();
+            const w = window.open('', '_blank');
+            w.document.write(`<!DOCTYPE html><html><head><title>Donation Receipt — ${t.Reference}</title><style>@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Syne:wght@400;600&display=swap');body{font-family:'Syne',sans-serif;padding:40px;color:#1a1a1a;line-height:1.6;}.receipt{max-width:600px;margin:0 auto;border:1px solid #eee;padding:40px;position:relative;}.header{text-align:center;margin-bottom:40px;border-bottom:2px solid #C9963B;padding-bottom:20px;}.logo{font-family:'Playfair Display',serif;font-size:24px;color:#C9963B;text-transform:uppercase;letter-spacing:2px;}.title{font-size:18px;margin-top:10px;color:#666;text-transform:uppercase;letter-spacing:1px;}.row{display:flex;justify-content:space-between;margin-bottom:15px;border-bottom:1px solid #f9f9f9;padding-bottom:5px;}.label{color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.05em;}.value{font-weight:600;color:#1a1a1a;font-size:14px;}.amount-box{background:#fcfaf6;border:1px solid #f0e6d2;padding:20px;text-align:center;margin:30px 0;}.amount-label{font-size:11px;color:#7A5820;text-transform:uppercase;margin-bottom:5px;letter-spacing:.1em;}.amount-value{font-size:32px;font-weight:700;color:#C9963B;}.footer{text-align:center;margin-top:40px;font-size:11px;color:#999;}.stamp{position:absolute;bottom:80px;right:40px;opacity:0.08;transform:rotate(-15deg);font-family:'Playfair Display',serif;font-size:50px;color:#C9963B;border:4px solid #C9963B;padding:10px 20px;border-radius:10px;pointer-events:none;text-transform:uppercase;}@media print{.no-print{display:none;}body{padding:0;}.receipt{border:none;}}</style></head><body><div class="no-print" style="text-align:center;margin-bottom:20px;"><button onclick="window.print()" style="padding:10px 24px;background:#C9963B;color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;">Print Official Receipt</button></div><div class="receipt"><div class="stamp">Official Receipt</div><div class="header"><div class="logo">GinjoLinker</div><div class="title">Donation Receipt</div></div><div class="row"><span class="label">Receipt Number</span><span class="value">${t.Reference}</span></div><div class="row"><span class="label">Date Issued</span><span class="value">${fmtDateTime(t.Created_At)}</span></div><div class="row"><span class="label">Donor Name</span><span class="value">${user.name}</span></div><div class="row"><span class="label">Beneficiary</span><span class="value">${t.Txn_Type === 'topup' ? 'Wallet Top-up (Internal)' : (t.Destitute_Name || 'General Beneficiary')}</span></div><div class="row"><span class="label">Support Type</span><span class="value">${supportTypeVal}</span></div>${amountBoxHtml}<div style="font-size:12px;color:#555;margin-top:20px;font-style:italic;">Thank you for your generous contribution. Your support directly impacts the lives of those in Ginjo Kebele. This is an official computer-generated receipt issued by the GinjoLinker Platform.</div><div class="footer"><strong>Ginjo Kebele Community Support Program</strong><br/>Jimma, Oromia, Ethiopia &nbsp;|&nbsp; help@ginjolinker.org<br/><em>Empowering communities, one donation at a time.</em></div></div></body></html>`);
+            w.document.close();
+        }
+        function printHistory() {
+            const rows = (walletData.transactions || []).map(t => {
+                const isPhysical = t.Txn_Type === 'donation' && (parseFloat(t.Amount) === 0 || t.Quantity > 0);
+                const amtVal = isPhysical ? getPhysicalQty(t) : fmtCurrency(t.Amount);
+                return `<tr><td>${t.Reference || '—'}</td><td>${t.Txn_Type === 'topup' ? 'Top-up via ' + t.Method : 'Donation to ' + (t.Destitute_Name || '—')}</td><td>${amtVal}</td><td>${t.Status}</td><td>${fmtDate(t.Created_At)}</td></tr>`;
+            }).join(''); const w = window.open('', '_blank'); w.document.write(`<!DOCTYPE html><html><head><title>Transaction History</title><style>body{font-family:Georgia,serif;padding:2rem;}table{width:100%;border-collapse:collapse;}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #eee;}</style></head><body><h2>Transaction History — ${user.name}</h2><p>Generated: ${new Date().toLocaleString()}</p><table><thead><tr><th>Reference</th><th>Description</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></body></html>`); w.document.close(); setTimeout(() => w.print(), 400);
+        }
+
+        // STORIES
+        async function loadStories() {
+            const el = document.getElementById('stories-list');
+            try {
+                const data = await api('destitute/index.php');
+                const list = (data.data || []).filter(d => d.Story && d.Story !== '0');
+                if (!list.length) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">📖</div><div class="e-title">No stories yet.</div></div>'; return; }
+                el.innerHTML = list.map(d => `<div class="dest-profile-card">
+      <div class="dest-profile-top"><div class="dest-ava">👤</div><div class="dest-meta"><strong>${d.F_name} ${d.M_name || ''} ${d.L_name}</strong><div class="dm-loc">📍 ${d.City || 'Ginjo'}, ${d.Zone || 'Jimma'} · Age ${d.Age || '—'} · Status: <span class="badge ${d.Status === 'waiting' ? 'b-gold' : d.Status === 'matched' ? 'b-blue' : 'b-green'}">${d.Status}</span></div></div></div>
+      <div class="dest-story">${d.Story || ''}</div>
+      <div style="padding:.8rem 1.2rem 1rem;font-size:.78rem;color:var(--parchment4)">${typePills(d.Finance, d.Health, d.Material)}</div>
+    </div>`).join('');
+            } catch { el.innerHTML = '<div class="gl-empty"><div class="e-icon">⚠</div><div class="e-title">Could not load.</div></div>'; }
+        }
+
+        // PROFILE
+        async function loadProfile() {
+            try {
+                const data = await api('affluent/index.php?id=' + user.id);
+                const a = data.data; if (!a) return;
+                document.getElementById('p-name').textContent = `${a.F_name} ${a.M_name || ''}`.replace(/\s+/g, ' ').trim();
+                document.getElementById('p-email').textContent = a.Email;
+                document.getElementById('p-phone').textContent = a.Phone_No || '—';
+                document.getElementById('p-city').textContent = a.City || '—';
+                document.getElementById('p-region').textContent = a.Region || '—';
+                document.getElementById('p-country').textContent = a.Country || '—';
+                document.getElementById('p-since').textContent = fmtDate(a.Created_At);
+                document.getElementById('p-status').innerHTML = `<span class="badge ${a.Status === 'active' ? 'b-green' : a.Status === 'pending' ? 'b-gold' : 'b-red'}">${a.Status}</span>`;
+                document.getElementById('pt-fi').checked = !!parseInt(a.Finance);
+                document.getElementById('pt-he').checked = !!parseInt(a.Health);
+                document.getElementById('pt-ma').checked = !!parseInt(a.Material);
+                document.getElementById('ep-fn').value = a.F_name || '';
+                document.getElementById('ep-mn').value = a.M_name || '';
+                document.getElementById('ep-ln').value = a.L_name || '';
+                let phoneVal = a.Phone_No || '';
+                let countryCode = '+251';
+                let localPhone = phoneVal;
+                const codes = ['+251', '+1', '+44', '+971', '+966', '+254', '+256', '+255', '+27', '+91', '+49', '+33', '+39', '+34', '+31', '+41', '+46', '+47', '+45', '+353', '+61', '+64', '+81', '+82', '+86', '+65', '+60', '+90', '+20', '+974', '+965', '+968', '+973', '+234', '+233', '+212'];
+                for (const code of codes) {
+                    if (phoneVal.startsWith(code)) {
+                        countryCode = code;
+                        localPhone = phoneVal.substring(code.length).trim();
+                        break;
+                    }
+                }
+                document.getElementById('ep-country-code').value = countryCode;
+                document.getElementById('ep-phone').value = localPhone;
+                document.getElementById('ep-city').value = a.City || '';
+                document.getElementById('ep-region').value = a.Region || '';
+                document.getElementById('ep-country').value = a.Country || '';
+                // Timeline from wallet
+                const wData = await api(`wallet/index.php?affluent_id=${user.id}`);
+                const txns = (wData.data?.transactions || []).slice(0, 6);
+                document.getElementById('p-timeline').innerHTML = !txns.length ? '<div style="font-size:.8rem;color:var(--parchment4);padding:.5rem 0">No activity yet.</div>' : txns.map(t => {
+                    const isPhysical = t.Txn_Type === 'donation' && (parseFloat(t.Amount) === 0 || t.Quantity > 0);
+                    const amtStr = isPhysical ? getPhysicalQty(t) : fmtCurrency(t.Amount);
+                    return `<div class="tl-item"><div class="tl-date">${fmtDate(t.Created_At)}</div><div class="tl-title">${t.Txn_Type === 'topup' ? 'Wallet Top-Up via ' + t.Method : 'Donation to ' + (t.Destitute_Name || 'beneficiary')}</div><div class="tl-sub">${amtStr} · <span class="badge ${t.Status === 'completed' ? 'b-green' : 'b-gold'}">${t.Status}</span></div></div>`;
+                }).join('');
+            } catch { }
+        }
+        async function submitEditProfile() {
+            const f_name = document.getElementById('ep-fn').value.trim();
+            const m_name = document.getElementById('ep-mn').value.trim();
+            const l_name = document.getElementById('ep-ln').value.trim();
+            const countryCode = document.getElementById('ep-country-code').value;
+            let rawPhone = document.getElementById('ep-phone').value.trim();
+            rawPhone = rawPhone.replace(/[\s\-\(\)]/g, '');
+            if (rawPhone.startsWith(countryCode)) {
+                rawPhone = rawPhone.substring(countryCode.length);
+            }
+            if (rawPhone.startsWith('0')) {
+                rawPhone = rawPhone.substring(1);
+            }
+            const phone = countryCode + ' ' + rawPhone;
+            const city = document.getElementById('ep-city').value.trim();
+            const region = document.getElementById('ep-region').value.trim();
+            const country = document.getElementById('ep-country').value.trim();
+
+            if (!f_name || !l_name) { toast('First and last names are required.', 'error'); return; }
+
+            const btn = document.querySelector('#modal-edit-profile .btn-primary');
+            btn.disabled = true; btn.textContent = 'Saving…';
+
+            try {
+                const res = await api('affluent/index.php', 'PUT', {
+                    id: user.id,
+                    f_name, m_name, l_name, phone, city, region, country
+                });
+                if (res.success) {
+                    toast('Profile updated successfully ✓');
+                    // Update local storage so name changes reflect in header
+                    user.name = `${f_name} ${m_name}`.replace(/\s+/g, ' ').trim();
+                    localStorage.setItem('gl_user', JSON.stringify(user));
+
+                    // Update UI elements immediately
+                    document.getElementById('sb-user-name').textContent = user.name;
+                    document.getElementById('sb-user-avatar').textContent = f_name.charAt(0).toUpperCase();
+                    document.getElementById('wlc-name').textContent = f_name;
+
+                    closeModal('modal-edit-profile');
+                    loadProfile();
+                } else {
+                    toast(res.message || 'Update failed.', 'error');
+                }
+            } catch (e) {
+                toast('Connection error.', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save Changes';
+            }
+        }
+        async function updateDonationType() {
+            const finance = document.getElementById('pt-fi').checked ? 1 : 0;
+            const health = document.getElementById('pt-he').checked ? 1 : 0;
+            const material = document.getElementById('pt-ma').checked ? 1 : 0;
+            try {
+                const res = await api('affluent/index.php', 'PUT', {
+                    id: user.id,
+                    finance, health, material,
+                    status: 'active'
+                });
+                if (res.success) {
+                    toast('Donation preferences updated ✓');
+                    loadProfile();
+                } else {
+                    toast(res.message || 'Update failed.', 'error');
+                }
+            } catch (e) {
+                toast('Connection error.', 'error');
+            }
+        }
+
+        function strengthCheck(v) { let s = 0; if (v.length >= 8) s++; if (/[A-Z]/.test(v)) s++; if (/[0-9]/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++; const bar = document.getElementById('cp-sbar'); bar.style.width = ['0', '25%', '50%', '75%', '100%'][s]; bar.style.background = ['transparent', '#D9664A', '#E2B366', '#C9963B', '#4BAF80'][s]; }
+        async function submitChangePass() {
+            const pass = document.getElementById('cp-pass').value;
+            const conf = document.getElementById('cp-confirm').value;
+            const alert = document.getElementById('cp-alert');
+            if (pass.length < 8) { alert.textContent = 'Password must be at least 8 characters.'; alert.style.display = 'block'; return; }
+            if (pass !== conf) { alert.textContent = 'Passwords do not match.'; alert.style.display = 'block'; return; }
+            alert.style.display = 'none';
+            const data = await api('password/index.php', 'POST', { action: 'request', email: user.email });
+            if (data.success) { const token = data.data?.token; const res = await api('password/index.php', 'POST', { action: 'reset', token, password: pass }); if (res.success) { toast('Password changed ✓'); closeModal('modal-change-pass'); } else toast(res.message, 'error'); }
+            else toast('Could not change password.', 'error');
+        }
+
+        // FIND RECIPIENT
+        let allDestitutes = [];
+        async function loadFindPanel() {
+            const el = document.getElementById('find-list');
+            el.innerHTML = '<div class="gl-loading"><span class="gl-spinner"></span>Loading recipients…</div>';
+            try {
+                const [data, wData] = await Promise.all([api('destitute/index.php?status=waiting'), api(`wallet/index.php?affluent_id=${user.id}`)]);
+                allDestitutes = data.data || [];
+                walletData = wData.data || { balance: 0, transactions: [] };
+                renderFind(allDestitutes);
+            } catch (e) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">⚠</div><div class="e-title">Could not load recipients.</div></div>'; }
+        }
+        function filterFind(q) {
+            const type = document.getElementById('find-filter').value;
+            let list = allDestitutes;
+            if (q) { const lq = q.toLowerCase(); list = list.filter(d => (d.F_name + ' ' + d.L_name).toLowerCase().includes(lq) || (d.City || '').toLowerCase().includes(lq)); }
+            if (type === 'finance') list = list.filter(d => parseInt(d.Finance));
+            if (type === 'health') list = list.filter(d => parseInt(d.Health));
+            if (type === 'material') list = list.filter(d => parseInt(d.Material));
+            renderFind(list);
+        }
+        function renderFind(list) {
+            const el = document.getElementById('find-list');
+            if (!list.length) { el.innerHTML = '<div class="gl-empty"><div class="e-icon">🔍</div><div class="e-title">No matching recipients found.</div></div>'; return; }
+
+            const bal = parseFloat(walletData.balance || 0);
+
+            el.innerHTML = `<div class="match-grid">${list.map(d => {
+                const isFinance = parseInt(d.Finance);
+                const isHealth = parseInt(d.Health);
+                const isMaterial = parseInt(d.Material);
+
+                let bankSection = '';
+                if (isFinance) {
+                    bankSection += `<div class="dest-bank">`;
+                    if (d.CBE_Account) {
+                        bankSection += `<div class="db-title">💳 CBE BANK ACCOUNT (DIRECT TRANSFER)</div><div class="db-row">Account No: <strong>${d.CBE_Account}</strong></div><div class="db-row">Account Name: <strong>${d.CBE_Account_Name || d.F_name + ' ' + d.L_name}</strong></div>`;
+                    }
+                    if (d.Telebirr_No) {
+                        if (d.CBE_Account) bankSection += `<div style="margin-top:.8rem; border-top:1px solid rgba(255,255,255,.05); padding-top:.8rem;"></div>`;
+                        bankSection += `<div class="db-title">📱 TELEBIRR</div><div class="db-row">Telebirr No: <strong>${d.Telebirr_No}</strong></div>`;
+                    }
+                    if (!d.CBE_Account && !d.Telebirr_No) {
+                        bankSection += `<div class="db-title">💳 PAYMENT INFO</div><div class="db-row" style="color:var(--gold)">Contact admin for payment details.</div>`;
+                    }
+                    bankSection += `</div>`;
+                }
+
+                if (isHealth || isMaterial) {
+                    const recipName = d.F_name + ' ' + (d.M_name ? d.M_name + ' ' : '') + d.L_name;
+                    const recipKebele = d.Kebele || 'Ginjo Kebele';
+                    const recipCity = d.City || 'Jimma';
+                    const recipZone = d.Zone || 'Jimma Zone';
+                    const recipAddress = d.Address || '';
+                    const recipPhone = d.Phone_No || '';
+                    bankSection += `<div class="dest-bank" style="border-color:rgba(74,143,212,.2);background:rgba(74,143,212,.04)">
+            <div class="db-title" style="color:var(--cobalt-lt)">📦 DELIVERY ADDRESS — SEND TO KEBELE PO BOX</div>
+            <div class="db-row"><strong>Recipient:</strong> ${recipName}</div>
+            <div class="db-row"><strong>Kebele:</strong> ${recipKebele}</div>
+            <div class="db-row"><strong>City / Zone:</strong> ${recipCity}, ${recipZone}</div>
+            ${recipAddress ? `<div class="db-row"><strong>Address:</strong> ${recipAddress}</div>` : ''}
+            <div class="db-row"><strong>PO Box:</strong> Ginjo Kebele Office, P.O.Box 127, Jimma, Oromia</div>
+            ${recipPhone ? `<div class="db-row"><strong>Recipient Phone:</strong> ${recipPhone}</div>` : ''}
+            <div class="db-row" style="color:var(--parchment4);font-size:.78rem">📞 Kebele Office: +251 911 000 001 &nbsp;|&nbsp; Mon–Fri, 8am–5pm</div>
+          </div>`;
+                }
+
+                let actionButtons = '';
+                if (isFinance) {
+                    actionButtons += `<button class="btn btn-primary btn-sm" style="flex: 1 1 auto; justify-content: center;" onclick="connectAndDonateDirect(${d.Kebele_ID}, '${(d.F_name + ' ' + d.L_name).replace(/'/g, "\\'")}', 'Finance')">💰 Donate (Wallet: ${fmtCurrency(bal)})</button>`;
+                }
+                if (isHealth) {
+                    actionButtons += `<button class="btn btn-primary btn-sm" style="flex: 1 1 auto; justify-content: center;" onclick="connectAndDonateDirect(${d.Kebele_ID}, '${(d.F_name + ' ' + d.L_name).replace(/'/g, "\\'")}', 'Health')">🏥 Health Donation</button>`;
+                }
+                if (isMaterial) {
+                    actionButtons += `<button class="btn btn-primary btn-sm" style="flex: 1 1 auto; justify-content: center;" onclick="connectAndDonateDirect(${d.Kebele_ID}, '${(d.F_name + ' ' + d.L_name).replace(/'/g, "\\'")}', 'Material')">📦 Material Donation</button>`;
+                }
+
+                return `<div class="dest-profile-card">
+    <div class="dest-profile-top">
+      <div class="dest-ava">👤</div>
+      <div class="dest-meta">
+        <strong>${d.F_name} ${d.M_name || ''} ${d.L_name}</strong>
+        <div class="dm-loc">📍 ${d.City || 'Ginjo'}, ${d.Zone || 'Jimma Zone'} · Age ${d.Age || '—'} · Status: <span class="badge ${d.Status === 'waiting' ? 'b-gold' : d.Status === 'matched' ? 'b-blue' : 'b-green'}">${d.Status}</span></div>
+      </div>
+    </div>
+    ${(d.Story && d.Story !== '0') ? `<div class="dest-story">${d.Story}</div>` : ''}
+    <div style="padding:.6rem 1.2rem .1rem;font-size:.78rem;color:var(--parchment4)">
+      ${typePills(isFinance, isHealth, isMaterial)}
+    </div>
+    ${bankSection ? `<div class="dest-info-grid">${bankSection}</div>` : ''}
+    <div class="dest-actions" style="display:flex; flex-direction:row; flex-wrap:wrap; gap:.4rem; width:100%;">
+      ${actionButtons}
+    </div>
+  </div>`;
+            }).join('')}</div>`;
+        }
+
+        async function connectAndDonateDirect(destId, name, type) {
+            // Check if match already exists
+            const matchRes = await api('match/index.php');
+            const existing = (matchRes.data || []).find(m => m.Affluent_ID == user.id && m.Destitute_ID == destId && m.Match_Type === type && m.Status !== 'cancelled');
+
+            let matchId;
+            if (existing) {
+                matchId = existing.Match_ID;
+            } else {
+                const data = await api('match/index.php', 'POST', { affluent_id: parseInt(user.id), destitute_id: destId, type });
+                if (data.success) {
+                    matchId = data.data?.id;
+                } else {
+                    toast(data.message || 'Could not connect.', 'error');
+                    return;
+                }
+            }
+
+            toast(`Connected with ${name}! Opening donation modal... ✓`);
+            await loadDonatePanel();
+
+            if (type === 'Finance') {
+                openDonateModal(matchId, destId, name);
+            } else {
+                openPhysicalDonateModal(matchId, destId, name, type);
+            }
+        }
+
+        // MESSAGES (Donor ↔ Admin)
+        let donorChatInterval = null;
+        async function loadDonorChat() {
+            clearInterval(donorChatInterval);
+            await fetchDonorMessages();
+            donorChatInterval = setInterval(fetchDonorMessages, 5000);
+        }
+        async function fetchDonorMessages() {
+            try {
+                const data = await api(`chat/index.php?admin_id=1&affluent_id=${user.id}`);
+                const msgs = data.data || [];
+                const box = document.getElementById('donor-chat-messages');
+                if (!msgs.length) { box.innerHTML = '<div class="chat-empty">No messages yet. Say hello to the admin!</div>'; return; }
+                box.innerHTML = msgs.map(m => {
+                    const mine = m.Sender_Role === 'affluent';
+                    return `<div class="msg ${mine ? 'msg-me' : 'msg-admin'}"><div>${m.Message}</div><div class="msg-time">${fmtDateTime(m.Sent_At)}</div></div>`;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            } catch (e) { }
+        }
+        async function sendDonorMsg() {
+            const inp = document.getElementById('donor-chat-input');
+            const msg = inp.value.trim();
+            if (!msg) return;
+            inp.value = '';
+            const data = await api('chat/index.php', 'POST', { sender_role: 'affluent', sender_id: parseInt(user.id), receiver_role: 'admin', receiver_id: 1, message: msg });
+            if (data.success) await fetchDonorMessages();
+            else toast('Could not send message.', 'error');
+        }
+
+        let sessionTimer;
+        function resetTimer() { clearTimeout(sessionTimer); sessionTimer = setTimeout(() => { toast('Session expired. Signing out…', 'error'); setTimeout(logout, 2000); }, 30 * 60 * 1000); }
+        document.addEventListener('click', resetTimer); document.addEventListener('keydown', resetTimer); resetTimer();
+
+        // SIDEBAR TOGGLE (MOBILE)
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.gl-sidebar');
+            const hamburger = document.getElementById('sb-hamburger');
+            const overlay = document.getElementById('sb-overlay');
+            const isOpen = sidebar.classList.contains('open');
+            if (isOpen) { closeSidebar(); } else {
+                sidebar.classList.add('open');
+                hamburger.classList.add('open');
+                overlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeSidebar() {
+            document.querySelector('.gl-sidebar').classList.remove('open');
+            document.getElementById('sb-hamburger').classList.remove('open');
+            document.getElementById('sb-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => { if (window.innerWidth <= 768) closeSidebar(); });
+        });
+        window.addEventListener('resize', () => { if (window.innerWidth > 768) closeSidebar(); });
+
+        function clearPassFields() {
+            const p1 = document.getElementById('cp-pass');
+            const p2 = document.getElementById('cp-confirm');
+            if (p1) { p1.value = ''; p1.removeAttribute('value'); }
+            if (p2) { p2.value = ''; p2.removeAttribute('value'); }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            clearPassFields();
+            setTimeout(clearPassFields, 50);
+            setTimeout(clearPassFields, 100);
+        });
+        window.addEventListener('pageshow', clearPassFields);
+
+        // Global Tooltip auto-assignment for emoji icons
+        const emojiTooltips = {
+            '👤': 'View Beneficiary Profile',
+            '💳': 'CBE Bank Account (Direct Transfer)',
+            '📱': 'Telebirr Mobile Payment',
+            '📍': 'Location & ID details',
+            '📦': 'Physical Material/Health Delivery address info',
+            '💰': 'Financial Donation Option',
+            '👛': 'Wallet Funds & Balance',
+            '🏥': 'Health Aid Support',
+            '💬': 'Chat Message Admin',
+            '📝': 'Manage or View Blog Articles',
+            '🏦': 'Bank Visualizer / Info',
+            '📈': 'Reports and Insights',
+            '🕐': 'System Activity History Logs',
+            '📊': 'Analytics Overview',
+            '🤝': 'Destitute Beneficiary List',
+            '🔗': 'Create Match Connection',
+            '📋': 'Transaction History records',
+            '📖': 'Beneficiary Stories & Testimonials',
+            '🔍': 'Find Destitutes in Need',
+            '❤': 'Donate Funds',
+            '🗑': 'Delete Entry permanently',
+            '✏': 'Edit preferences',
+            '✓': 'Approve or Complete Match',
+            '✕': 'Reject or Cancel Match',
+            '📄': 'Print Official Receipt',
+            '🔔': 'Notifications Panel',
+            '🏠': 'Go to Dashboard Home'
+        };
+
+        function applyEmojiTooltips(root = document.body) {
+            if (!root) return;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while (node = walker.nextNode()) {
+                const parent = node.parentElement;
+                if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.hasAttribute('title')) continue;
+                const txt = node.nodeValue.trim();
+                if (emojiTooltips[txt]) {
+                    parent.setAttribute('title', emojiTooltips[txt]);
+                } else {
+                    for (const [emoji, tip] of Object.entries(emojiTooltips)) {
+                        if (txt.includes(emoji)) {
+                            if (txt === emoji || (parent.tagName === 'BUTTON' && parent.textContent.trim() === emoji)) {
+                                parent.setAttribute('title', tip);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            root.querySelectorAll('button, span, div, a').forEach(el => {
+                if (el.hasAttribute('title')) return;
+                const txt = el.textContent.trim();
+                if (emojiTooltips[txt]) {
+                    el.setAttribute('title', emojiTooltips[txt]);
+                } else {
+                    for (const [emoji, tip] of Object.entries(emojiTooltips)) {
+                        if (txt === emoji) {
+                            el.setAttribute('title', tip);
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+
+        new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                    if (node.nodeType === Node.ELEMENT_NODE) {
+                        applyEmojiTooltips(node);
+                    }
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+
+        document.addEventListener('DOMContentLoaded', () => applyEmojiTooltips());
+        setTimeout(() => applyEmojiTooltips(), 1000);
+
+                loadHome();
+        </script>
+
+        <!-- Embedded React Demo Widget (CDN) -->
+        <div style="max-width:900px;margin:1.2rem auto;padding:1rem;border:1px solid rgba(255,255,255,0.04);border-radius:8px;background:rgba(255,255,255,0.01);">
+            <h3 style="color:var(--gold);margin:0 0 .4rem">React Demo Widget (embedded)</h3>
+            <p style="color:var(--parchment4);margin:0 0 .8rem">Interactive demo showing Counter, Clock, and Notes implemented with React.</p>
+            <div id="react-root-embedded"></div>
+        </div>
+
+        <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+        <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+        <script type="text/babel">
+            const { useState, useEffect } = React;
+            function EmbeddedCounter(){ const [n,setN]=useState(0); return (
+                <div>
+                    <h4 style={{margin:0}}>Counter</h4>
+                    <div style={{fontSize:'1.4rem',margin:'.3rem 0'}}>{n}</div>
+                    <div style={{display:'flex',gap:'.5rem'}}>
+                        <button onClick={()=>setN(n-1)}>-</button>
+                        <button onClick={()=>setN(n+1)}>+</button>
+                    </div>
+                </div>
+            ); }
+
+            function EmbeddedClock(){ const [t,setT]=useState(new Date()); useEffect(()=>{const id=setInterval(()=>setT(new Date()),1000); return()=>clearInterval(id);},[]); return (
+                <div>
+                    <h4 style={{margin:0}}>Live Clock</h4>
+                    <div style={{margin:'.3rem 0'}}>{t.toLocaleTimeString()}</div>
+                </div>
+            ); }
+
+            function EmbeddedNotes(){ const [text,setText]=useState(''); const [items,setItems]=useState([]);
+                function add(){ if(!text.trim()) return; setItems([text.trim(),...items]); setText(''); }
+                return (
+                    <div>
+                        <h4 style={{margin:0}}>Quick Notes</h4>
+                        <div style={{display:'flex',gap:'.5rem',marginTop:'.4rem'}}>
+                            <input value={text} onChange={e=>setText(e.target.value)} style={{flex:1}} placeholder='Note' />
+                            <button onClick={add}>Add</button>
+                        </div>
+                        <ul style={{marginTop:'.5rem'}}>{items.map((it,i)=>(<li key={i}>{it}</li>))}</ul>
+                    </div>
+                ); }
+
+            function EmbeddedDemo(){ return (
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1rem'}}>
+                    <div>
+                        <EmbeddedCounter />
+                        <div style={{height:'1rem'}} />
+                        <EmbeddedNotes />
+                    </div>
+                    <div>
+                        <EmbeddedClock />
+                    </div>
+                </div>
+            ); }
+
+            ReactDOM.createRoot(document.getElementById('react-root-embedded')).render(<EmbeddedDemo />);
+        </script>
+
+</body>
+
+</html>

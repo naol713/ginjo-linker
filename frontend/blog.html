@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Blog & Stories — GinjoLinker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600&display=swap');
+:root{--gold:#C9963B;--gold-lt:#E2B366;--dark:#080808;--dark2:#0F0F0F;--dark3:#181818;--dark4:#222;--parchment:#F2EDE5;--parchment2:#C8C0B4;--parchment3:#7A746C;--parchment4:#47443F;--sage-lt:#4BAF80;--font-d:'Playfair Display',serif;--font-ui:'Syne',sans-serif;--ease:cubic-bezier(.16,1,.3,1);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-ui);background:var(--dark2);color:var(--parchment);min-height:100vh;}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-track{background:var(--dark3);} ::-webkit-scrollbar-thumb{background:var(--parchment4);border-radius:2px;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(8,8,8,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,150,59,.1);padding:1rem 4rem;display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-d);font-size:1.4rem;color:var(--gold);text-decoration:none;}
+.nav-links{display:flex;gap:2rem;align-items:center;}
+.nav-links a{color:var(--parchment3);font-size:.83rem;text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-cta{background:var(--gold);color:var(--dark)!important;padding:.45rem 1.2rem;border-radius:4px;font-weight:600;}
+
+/* HERO */
+.blog-hero{padding:5rem 4rem 3rem;border-bottom:1px solid rgba(255,255,255,.05);}
+.blog-eyebrow{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.blog-eyebrow::before{content:'';width:20px;height:1px;background:var(--gold);}
+.blog-hero h1{font-family:var(--font-d);font-size:clamp(2.5rem,5vw,4rem);font-weight:400;line-height:1.1;margin-bottom:.8rem;}
+.blog-hero h1 em{font-style:italic;color:var(--gold);}
+.blog-hero p{color:var(--parchment3);font-size:.95rem;max-width:500px;}
+
+/* FILTERS */
+.blog-filters{padding:1.5rem 4rem;display:flex;gap:.6rem;border-bottom:1px solid rgba(255,255,255,.04);}
+.filter-pill{padding:.38rem .9rem;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--parchment4);font-family:var(--font-ui);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.filter-pill.active{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.filter-pill:hover:not(.active){border-color:rgba(201,150,59,.3);color:var(--gold);}
+
+/* GRID */
+.blog-content{padding:2.5rem 4rem;}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;}
+
+/* CARD */
+.blog-card{background:var(--dark3);border:1px solid rgba(255,255,255,.05);border-radius:8px;overflow:hidden;transition:border-color .2s,transform .2s;cursor:pointer;text-decoration:none;display:block;}
+.blog-card:hover{border-color:rgba(201,150,59,.25);transform:translateY(-3px);}
+.bc-cover{height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,var(--dark4),var(--dark2));}
+.bc-body{padding:1.4rem;}
+.bc-cat{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:.6rem;}
+.bc-title{font-family:var(--font-d);font-size:1.15rem;font-weight:500;line-height:1.3;margin-bottom:.6rem;color:var(--parchment);}
+.bc-excerpt{font-size:.83rem;color:var(--parchment3);line-height:1.6;margin-bottom:1rem;}
+.bc-foot{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--parchment4);}
+.bc-views{display:flex;align-items:center;gap:.3rem;}
+
+/* SINGLE POST MODAL */
+.post-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto;}
+.post-modal.open{display:flex;}
+.post-box{background:var(--dark3);border:1px solid rgba(201,150,59,.15);border-radius:12px;width:100%;max-width:700px;margin:auto;}
+.post-cover{height:200px;display:flex;align-items:center;justify-content:center;font-size:6rem;background:linear-gradient(135deg,var(--dark4),var(--dark2));border-radius:12px 12px 0 0;}
+.post-body{padding:2rem;}
+.post-cat{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:.8rem;}
+.post-title{font-family:var(--font-d);font-size:2rem;font-weight:400;line-height:1.15;margin-bottom:1.2rem;}
+.post-meta{font-size:.78rem;color:var(--parchment4);margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.06);}
+.post-content{font-size:.92rem;line-height:1.8;color:var(--parchment2);}
+.post-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.08);border:none;color:var(--parchment3);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.post-modal-inner{position:relative;}
+
+/* EMPTY */
+.empty{text-align:center;padding:4rem;color:var(--parchment4);}
+.empty .e-icon{font-size:3rem;margin-bottom:1rem;opacity:.4;}
+.loading{text-align:center;padding:3rem;color:var(--parchment4);font-size:.88rem;}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(201,150,59,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin-right:.5rem;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ADMIN WRITE BTN */
+.write-btn{background:var(--gold);color:var(--dark);border:none;padding:.6rem 1.4rem;border-radius:4px;font-family:var(--font-ui);font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.write-btn:hover{background:var(--gold-lt);}
+
+/* WRITE MODAL */
+.write-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem;}
+.write-modal.open{display:flex;}
+.write-box{background:var(--dark3);border:1px solid rgba(201,150,59,.15);border-radius:12px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;}
+.wm-head{padding:1.4rem 1.6rem;border-bottom:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;}
+.wm-title{font-family:var(--font-d);font-size:1.2rem;}
+.wm-body{padding:1.5rem;}
+.wm-foot{padding:1rem 1.6rem;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:.6rem;justify-content:flex-end;}
+.gl-label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);font-weight:600;margin-bottom:.4rem;}
+.gl-input,.gl-select,.gl-textarea{width:100%;background:var(--dark4);border:1px solid rgba(255,255,255,.07);color:var(--parchment);padding:.7rem 1rem;border-radius:4px;font-family:var(--font-ui);font-size:.88rem;outline:none;transition:border-color .2s;margin-bottom:1rem;}
+.gl-input:focus,.gl-select:focus,.gl-textarea:focus{border-color:var(--gold);}
+.gl-textarea{min-height:160px;resize:vertical;}
+.gl-select option{background:var(--dark4);}
+.btn-sm{padding:.45rem 1rem;border-radius:4px;font-family:var(--font-ui);font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-gold{background:var(--gold);color:var(--dark);}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--parchment3);border:1px solid rgba(255,255,255,.08);}
+.btn-ghost:hover{color:var(--parchment);}
+
+/* FOOTER */
+footer{background:var(--dark);border-top:1px solid rgba(255,255,255,.04);padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--parchment4);}
+footer a{color:var(--gold);text-decoration:none;}
+
+@media(max-width:768px){nav,section,.blog-hero,.blog-filters,.blog-content,footer{padding-left:1.2rem;padding-right:1.2rem;}.blog-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">GinjoLinker</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="login.html">Sign In</a>
+    <a href="register.html" class="nav-cta">Become a Donor</a>
+  </div>
+</nav>
+
+<div class="blog-hero">
+  <div class="blog-eyebrow">Community Stories</div>
+  <h1>Stories of<br/><em>impact and hope.</em></h1>
+  <p>Real stories from Ginjo Kebele — how donations are changing lives, one match at a time.</p>
+</div>
+
+<div class="blog-filters" id="filters">
+  <button class="filter-pill active" onclick="filterPosts('all',this)">All</button>
+  <button class="filter-pill" onclick="filterPosts('story',this)">Stories</button>
+  <button class="filter-pill" onclick="filterPosts('impact',this)">Impact</button>
+  <button class="filter-pill" onclick="filterPosts('news',this)">News</button>
+  <button class="filter-pill" onclick="filterPosts('announcement',this)">Announcements</button>
+  <button class="write-btn" id="write-btn" style="display:none;margin-left:auto" onclick="openWrite()">+ Write Post</button>
+</div>
+
+<div class="blog-content">
+  <div class="blog-grid" id="blog-grid">
+    <div class="loading"><span class="spinner"></span>Loading stories…</div>
+  </div>
+</div>
+
+<!-- READ MODAL -->
+<div class="post-modal" id="post-modal" onclick="if(event.target===this)closePost()">
+  <div class="post-modal-inner post-box" id="post-box">
+    <button class="post-close" onclick="closePost()">✕</button>
+    <div class="post-cover" id="post-cover"></div>
+    <div class="post-body">
+      <div class="post-cat" id="post-cat"></div>
+      <div class="post-title" id="post-title"></div>
+      <div class="post-meta" id="post-meta"></div>
+      <div class="post-content" id="post-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WRITE MODAL (Admin only) -->
+<div class="write-modal" id="write-modal">
+  <div class="write-box">
+    
+    <div class="wm-head">
+      <div class="wm-title">Write New Post</div>
+      <button class="btn-sm btn-ghost" onclick="closeWrite()">✕</button>
+    </div>
+    <div class="wm-body">
+      <label class="gl-label">Cover Emoji</label>
+      <input class="gl-input" id="w-emoji" placeholder="🌟" value="📰"/>
+      <label class="gl-label">Title *</label>
+      <input class="gl-input" id="w-title" placeholder="Enter post title…"/>
+      <label class="gl-label">Excerpt (short description)</label>
+      <input class="gl-input" id="w-excerpt" placeholder="Brief summary shown on card…"/>
+      <label class="gl-label">Category</label>
+      <select class="gl-select" id="w-cat">
+        <option value="story">Story</option>
+        <option value="impact">Impact</option>
+        <option value="news">News</option>
+        <option value="announcement">Announcement</option>
+      </select>
+      <label class="gl-label">Status</label>
+      <select class="gl-select" id="w-status">
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
+      <label class="gl-label">Content *</label>
+      <textarea class="gl-textarea" id="w-content" placeholder="Write your full post content here…"></textarea>
+    </div>
+    <div class="wm-foot">
+      <button class="btn-sm btn-ghost" onclick="closeWrite()">Cancel</button>
+      <button class="btn-sm btn-gold" onclick="submitPost()">Publish Post</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>© 2025 GinjoLinker · Ginjo Kebele Community</span>
+  <div>
+    <a href="index.html" style="margin-right:1rem">← Back to Home</a>
+    <a href="dashboard-admin.html" style="color:var(--gold)">← Back to Admin Dashboard</a>
+  </div>
+</footer>
+
+<script>
+const API = (window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost') + '/ginjo-linker/backend/';
+let allPosts = [], currentFilter = 'all';
+const user   = JSON.parse(localStorage.getItem('gl_user')||'null');
+const catEmoji = {story:'📖',impact:'❤',news:'📰',announcement:'🌟'};
+const months   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+if(user?.role==='admin') document.getElementById('write-btn').style.display='inline-block';
+
+async function loadPosts(){
+  try{
+    const res  = await fetch(API+'blog/index.php');
+    const data = await res.json();
+    allPosts   = data.data||[];
+    renderPosts(allPosts);
+  }catch{
+    document.getElementById('blog-grid').innerHTML='<div class="empty"><div class="e-icon">⚠</div>Could not load posts. Is XAMPP running?</div>';
+  }
+}
+
+function renderPosts(list){
+  const grid = document.getElementById('blog-grid');
+  const filtered = currentFilter==='all' ? list : list.filter(p=>p.Category===currentFilter);
+  if(!filtered.length){ grid.innerHTML='<div class="empty"><div class="e-icon">📭</div>No posts in this category yet.</div>'; return; }
+  grid.innerHTML = filtered.map(p=>`
+    <a class="blog-card" onclick="openPost('${p.Slug}')">
+      <div class="bc-cover">${p.Cover_Emoji||catEmoji[p.Category]||'📰'}</div>
+      <div class="bc-body">
+        <div class="bc-cat">${p.Category}</div>
+        <div class="bc-title">${p.Title}</div>
+        <div class="bc-excerpt">${p.Excerpt||''}</div>
+        <div class="bc-foot">
+          <span>${formatDate(p.Created_At)}</span>
+          <span class="bc-views">👁 ${p.Views||0}</span>
+        </div>
+      </div>
+    </a>`).join('');
+}
+
+function filterPosts(cat,btn){
+  currentFilter = cat;
+  document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPosts(allPosts);
+}
+
+async function openPost(slug){
+  const modal = document.getElementById('post-modal');
+  modal.classList.add('open');
+  document.getElementById('post-title').textContent   = 'Loading…';
+  document.getElementById('post-content').textContent = '';
+  try{
+    const res  = await fetch(API+'blog/index.php?slug='+slug);
+    const data = await res.json();
+    const p    = data.data;
+    document.getElementById('post-cover').textContent   = p.Cover_Emoji||'📰';
+    document.getElementById('post-cat').textContent     = p.Category?.toUpperCase();
+    document.getElementById('post-title').textContent   = p.Title;
+    document.getElementById('post-meta').textContent    = `${formatDate(p.Created_At)} · ${p.Views} views`;
+    document.getElementById('post-content').textContent = p.Content;
+  }catch{ document.getElementById('post-title').textContent='Failed to load post.'; }
+}
+function closePost(){ document.getElementById('post-modal').classList.remove('open'); }
+function openWrite(){ document.getElementById('write-modal').classList.add('open'); }
+function closeWrite(){ document.getElementById('write-modal').classList.remove('open'); }
+
+async function submitPost(){
+  const payload = {
+    title:   document.getElementById('w-title').value.trim(),
+    content: document.getElementById('w-content').value.trim(),
+    excerpt: document.getElementById('w-excerpt').value.trim(),
+    category:document.getElementById('w-cat').value,
+    status:  document.getElementById('w-status').value,
+    emoji:   document.getElementById('w-emoji').value.trim()||'📰',
+    admin_id: user?.id||1,
+  };
+  if(!payload.title||!payload.content){ alert('Title and content are required.'); return; }
+  const res  = await fetch(API+'blog/index.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data = await res.json();
+  if(data.success){ closeWrite(); loadPosts(); }
+  else alert(data.message||'Failed to create post.');
+}
+
+function formatDate(d){
+  if(!d) return '—';
+  const dt = new Date(d);
+  return `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+
+loadPosts().then(() => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const slug = urlParams.get('slug');
+  if (slug) {
+    openPost(slug);
+  }
+});
+</script>
+</body>
+</html>

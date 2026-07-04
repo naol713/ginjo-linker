@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Admin Dashboard — GinjoLinker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600&display=swap');
+
+    :root {
+      --gold: #C9963B;
+      --gold-lt: #E2B366;
+      --gold-dim: #7A5820;
+      --ink: #080808;
+      --ink2: #0F0F0F;
+      --ink3: #161616;
+      --ink4: #1E1E1E;
+      --ink5: #272727;
+      --parchment: #F2EDE5;
+      --parchment2: #C8C0B4;
+      --parchment3: #7A746C;
+      --parchment4: #47443F;
+      --sage-lt: #4BAF80;
+      --crimson-lt: #D9664A;
+      --cobalt-lt: #4A8FD4;
+      --font-d: 'Playfair Display', serif;
+      --font-ui: 'Syne', sans-serif;
+      --sidebar: 240px;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--ink2);
+      color: var(--parchment);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--parchment4);
+      border-radius: 2px;
+    }
+
+    /* SIDEBAR */
+    .gl-sidebar {
+      width: var(--sidebar);
+      background: var(--ink);
+      border-right: 1px solid rgba(201, 150, 59, .08);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sb-brand {
+      padding: 1.5rem 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      font-family: var(--font-d);
+      font-size: 1.45rem;
+      color: var(--gold);
+      text-decoration: none;
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: .6rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--parchment4);
+      margin-top: .25rem;
+    }
+
+    .nav-group {
+      padding: .4rem 0;
+    }
+
+    .nav-group-label {
+      font-size: .58rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--parchment4);
+      padding: .4rem 1.4rem;
+      display: block;
+      font-weight: 600;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem 1.4rem;
+      color: var(--parchment3);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, .025);
+      color: var(--parchment);
+    }
+
+    .nav-link.active {
+      background: rgba(201, 150, 59, .08);
+      color: var(--gold);
+      border-left-color: var(--gold);
+    }
+
+    .nl-icon {
+      width: 18px;
+      text-align: center;
+      font-size: .9rem;
+      opacity: .7;
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .nl-icon {
+      opacity: 1;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: #B83A12;
+      color: #fff;
+      font-size: .58rem;
+      font-weight: 700;
+      padding: .12rem .42rem;
+      border-radius: 20px;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .sb-user {
+      margin-top: auto;
+      padding: 1.1rem;
+      border-top: 1px solid rgba(255, 255, 255, .04);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .55rem .8rem;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 6px;
+    }
+
+    .user-ava {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink: 0;
+      font-family: var(--font-d);
+    }
+
+    .user-meta-name {
+      font-size: .8rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .user-meta-role {
+      font-size: .66rem;
+      color: var(--parchment4);
+    }
+
+    .btn-logout {
+      width: 100%;
+      margin-top: .65rem;
+      padding: .46rem;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .06);
+      color: var(--parchment4);
+      font-family: var(--font-ui);
+      font-size: .74rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-logout:hover {
+      border-color: rgba(184, 58, 18, .4);
+      color: var(--crimson-lt);
+    }
+
+    /* MAIN */
+    .gl-main {
+      margin-left: var(--sidebar);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .gl-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 15, 15, .92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      padding: .85rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-family: var(--font-d);
+      font-size: 1.35rem;
+      font-weight: 400;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+    }
+
+    .topbar-date {
+      font-size: .74rem;
+      color: var(--parchment4);
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .07);
+      color: var(--parchment3);
+      padding: .4rem .65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: all .15s;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, .08);
+    }
+
+    body.light-mode {
+      --ink: #F5F0E8;
+      --ink2: #EDE8E0;
+      --ink3: #E0DBD2;
+      --ink4: #D4CFC6;
+      --ink5: #C8C3BA;
+      --parchment: #1A1A1A;
+      --parchment2: #333;
+      --parchment3: #555;
+      --parchment4: #777;
+    }
+
+    .notif-wrap {
+      position: relative;
+    }
+
+    .notif-btn {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .07);
+      color: var(--parchment3);
+      padding: .42rem .7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: all .15s;
+    }
+
+    .notif-btn:hover {
+      background: rgba(255, 255, 255, .08);
+      color: var(--parchment);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      background: #B83A12;
+      color: #fff;
+      font-size: .52rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notif-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 320px;
+      background: var(--ink3);
+      border: 1px solid rgba(201, 150, 59, .12);
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+      z-index: 300;
+      display: none;
+      animation: slideUp .25s var(--ease);
+    }
+
+    .notif-panel.open {
+      display: block;
+    }
+
+    .np-head {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-title {
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .np-clear {
+      font-size: .72rem;
+      color: var(--gold);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: var(--font-ui);
+    }
+
+    .np-item {
+      padding: .75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .03);
+      cursor: default;
+    }
+
+    .np-item.unread {
+      background: rgba(201, 150, 59, .04);
+    }
+
+    .np-item:last-child {
+      border-bottom: none;
+    }
+
+    .np-item-title {
+      font-size: .8rem;
+      font-weight: 600;
+      margin-bottom: .15rem;
+    }
+
+    .np-item-msg {
+      font-size: .74rem;
+      color: var(--parchment3);
+      line-height: 1.4;
+    }
+
+    .np-item-time {
+      font-size: .66rem;
+      color: var(--parchment4);
+      margin-top: .2rem;
+    }
+
+    .np-empty {
+      padding: 2rem;
+      text-align: center;
+      color: var(--parchment4);
+      font-size: .82rem;
+    }
+
+    /* CONTENT */
+    .gl-content {
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .gl-panel {
+      display: none;
+    }
+
+    .gl-panel.active {
+      display: block;
+      animation: fadeUp .4s var(--ease) both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* WELCOME */
+    .welcome {
+      background: linear-gradient(135deg, var(--ink3), var(--ink4));
+      border: 1px solid rgba(201, 150, 59, .1);
+      border-radius: 8px;
+      padding: 1.7rem;
+      margin-bottom: 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 150, 59, .07), transparent 70%);
+    }
+
+    .welcome h2 {
+      font-family: var(--font-d);
+      font-size: 1.6rem;
+      font-weight: 400;
+      margin-bottom: .2rem;
+    }
+
+    .welcome h2 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .welcome p {
+      color: var(--parchment3);
+      font-size: .83rem;
+    }
+
+    .welcome-icon {
+      font-size: 2.5rem;
+      opacity: .45;
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(201, 150, 59, .06);
+      border: 1px solid rgba(201, 150, 59, .08);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1.8rem;
+    }
+
+    .stat-card {
+      background: var(--ink3);
+      padding: 1.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: background .15s;
+    }
+
+    .stat-card:hover {
+      background: var(--ink4);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--card-accent, var(--gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s var(--ease);
+    }
+
+    .stat-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .sc-icon {
+      font-size: 1.3rem;
+      margin-bottom: .7rem;
+      opacity: .7;
+    }
+
+    .sc-label {
+      font-size: .62rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--parchment4);
+      margin-bottom: .35rem;
+      font-weight: 600;
+    }
+
+    .sc-num {
+      font-family: var(--font-d);
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .sc-sub {
+      font-size: .73rem;
+      color: var(--parchment4);
+      margin-top: .3rem;
+    }
+
+    .sc-up {
+      color: var(--sage-lt);
+    }
+
+    .sc-warn {
+      color: var(--gold);
+    }
+
+    /* TABLE */
+    .gl-table-wrap {
+      background: var(--ink3);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .gl-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .gl-table thead tr {
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .gl-table th {
+      padding: .8rem 1rem;
+      text-align: left;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--parchment4);
+      font-weight: 600;
+    }
+
+    .gl-table td {
+      padding: .85rem 1rem;
+      font-size: .83rem;
+      color: var(--parchment3);
+      border-bottom: 1px solid rgba(255, 255, 255, .03);
+      vertical-align: middle;
+    }
+
+    .gl-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .gl-table tbody tr:hover td {
+      background: rgba(255, 255, 255, .015);
+      color: var(--parchment);
+    }
+
+    .gl-table td strong {
+      color: var(--parchment);
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      font-size: .68rem;
+      font-weight: 600;
+    }
+
+    .badge::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .7;
+    }
+
+    .b-gold {
+      background: rgba(201, 150, 59, .14);
+      color: var(--gold-lt);
+    }
+
+    .b-green {
+      background: rgba(75, 175, 128, .14);
+      color: var(--sage-lt);
+    }
+
+    .b-blue {
+      background: rgba(74, 143, 212, .14);
+      color: var(--cobalt-lt);
+    }
+
+    .b-red {
+      background: rgba(184, 58, 18, .14);
+      color: var(--crimson-lt);
+    }
+
+    .b-gray {
+      background: rgba(122, 116, 108, .1);
+      color: var(--parchment4);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .55rem 1.2rem;
+      border-radius: 4px;
+      font-family: var(--font-ui);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-lt);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .08);
+      color: var(--parchment3);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 255, 255, .15);
+      color: var(--parchment);
+    }
+
+    .btn-danger {
+      background: rgba(184, 58, 18, .1);
+      border: 1px solid rgba(184, 58, 18, .2);
+      color: var(--crimson-lt);
+    }
+
+    .btn-green {
+      background: rgba(75, 175, 128, .15);
+      border: 1px solid rgba(75, 175, 128, .25);
+      color: var(--sage-lt);
+    }
+
+    .btn-danger:hover {
+      background: rgba(184, 58, 18, .2);
+    }
+
+    .btn-success {
+      background: rgba(75, 175, 128, .1);
+      border: 1px solid rgba(75, 175, 128, .2);
+      color: var(--sage-lt);
+    }
+
+    .btn-success:hover {
+      background: rgba(75, 175, 128, .2);
+    }
+
+    .btn-sm {
+      padding: .32rem .75rem;
+      font-size: .74rem;
+    }
+
+    .btn-xs {
+      padding: .2rem .52rem;
+      font-size: .68rem;
+    }
+
+    /* SECTION HEAD */
+    .gl-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .gl-section-title {
+      font-family: var(--font-d);
+      font-size: 1.15rem;
+      font-weight: 400;
+    }
+
+    .gl-section-actions {
+      display: flex;
+      gap: .45rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .gl-search {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      background: var(--ink4);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 4px;
+      padding: .38rem .8rem;
+      transition: border-color .2s;
+    }
+
+    .gl-search:focus-within {
+      border-color: var(--gold);
+    }
+
+    .gl-search input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: .82rem;
+      width: 160px;
+    }
+
+    .gl-search input::placeholder {
+      color: var(--parchment4);
+    }
+
+    /* MODAL */
+    .gl-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .75);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .gl-modal-bg.open {
+      display: flex;
+    }
+
+    .gl-modal {
+      background: var(--ink3);
+      border: 1px solid rgba(201, 150, 59, .12);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    }
+
+    .gl-modal-head {
+      padding: 1.3rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gl-modal-title {
+      font-family: var(--font-d);
+      font-size: 1.15rem;
+    }
+
+    .gl-modal-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .05);
+      border: none;
+      color: var(--parchment3);
+      font-size: .95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+
+    .gl-modal-close:hover {
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .gl-modal-body {
+      padding: 1.4rem 1.5rem;
+    }
+
+    .gl-modal-footer {
+      padding: .9rem 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      gap: .55rem;
+      justify-content: flex-end;
+    }
+
+    /* FORM */
+    .gl-form-group {
+      margin-bottom: 1rem;
+    }
+
+    .gl-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .gl-label {
+      display: block;
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--parchment4);
+      font-weight: 600;
+      margin-bottom: .38rem;
+    }
+
+    .gl-input,
+    .gl-select,
+    .gl-textarea {
+      width: 100%;
+      background: var(--ink4);
+      border: 1px solid rgba(255, 255, 255, .07);
+      color: var(--parchment);
+      padding: .68rem .9rem;
+      border-radius: 4px;
+      font-family: var(--font-ui);
+      font-size: .86rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .gl-input:focus,
+    .gl-select:focus,
+    .gl-textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .gl-input::placeholder {
+      color: rgba(122, 116, 108, .45);
+    }
+
+    .gl-select option {
+      background: var(--ink4);
+    }
+
+    .gl-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      cursor: pointer;
+      font-size: .85rem;
+      color: var(--parchment3);
+    }
+
+    .check-item input {
+      accent-color: var(--gold);
+    }
+
+    /* MATCH CARDS */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .mc {
+      background: var(--ink3);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      padding: 1.2rem;
+      transition: border-color .15s, transform .15s;
+    }
+
+    .mc:hover {
+      border-color: rgba(201, 150, 59, .18);
+      transform: translateY(-2px);
+    }
+
+    .mc-pair {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      margin-bottom: .8rem;
+    }
+
+    .mc-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-family: var(--font-d);
+    }
+
+    .av-g {
+      background: rgba(201, 150, 59, .15);
+      color: var(--gold-lt);
+    }
+
+    .av-b {
+      background: rgba(74, 143, 212, .15);
+      color: var(--cobalt-lt);
+    }
+
+    .mc-meta strong {
+      display: block;
+      font-size: .83rem;
+      font-weight: 600;
+    }
+
+    .mc-meta span {
+      font-size: .7rem;
+      color: var(--parchment4);
+    }
+
+    .mc-arrow {
+      color: var(--parchment4);
+      font-size: .85rem;
+      margin: 0 .15rem;
+    }
+
+    .mc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: .7rem;
+    }
+
+    .mc-actions {
+      display: flex;
+      gap: .35rem;
+      margin-top: .65rem;
+    }
+
+    /* HEATMAP */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hm-card {
+      border-radius: 8px;
+      padding: 1.4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hm-finance {
+      background: linear-gradient(135deg, rgba(201, 150, 59, .18), rgba(201, 150, 59, .04));
+      border: 1px solid rgba(201, 150, 59, .22);
+    }
+
+    .hm-health {
+      background: linear-gradient(135deg, rgba(74, 143, 212, .18), rgba(74, 143, 212, .04));
+      border: 1px solid rgba(74, 143, 212, .22);
+    }
+
+    .hm-material {
+      background: linear-gradient(135deg, rgba(75, 175, 128, .18), rgba(75, 175, 128, .04));
+      border: 1px solid rgba(75, 175, 128, .22);
+    }
+
+    .hm-icon {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+
+    .hm-lbl {
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: .4rem;
+      opacity: .7;
+    }
+
+    .hm-cnt {
+      font-family: var(--font-d);
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .hm-sub {
+      font-size: .73rem;
+      opacity: .6;
+      margin-top: .25rem;
+    }
+
+    .hm-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .hm-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1s var(--ease);
+    }
+
+    /* CHAT */
+    .chat-container {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      height: 560px;
+      background: var(--ink3);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .chat-list {
+      border-right: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-list-head {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--parchment3);
+      flex-shrink: 0;
+    }
+
+    .chat-user {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .75rem 1rem;
+      cursor: pointer;
+      transition: background .15s;
+      border-left: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .chat-user:hover {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .chat-user.active {
+      background: rgba(201, 150, 59, .06);
+      border-left-color: var(--gold);
+    }
+
+    .cu-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(201, 150, 59, .15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--gold-lt);
+      flex-shrink: 0;
+      font-family: var(--font-d);
+    }
+
+    .cu-name {
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    .cu-preview {
+      font-size: .7rem;
+      color: var(--parchment4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+    }
+
+    .unread-bubble {
+      background: #B83A12;
+      color: #fff;
+      font-size: .55rem;
+      font-weight: 700;
+      padding: .12rem .38rem;
+      border-radius: 20px;
+      min-width: 16px;
+      text-align: center;
+      margin-left: auto;
+      box-shadow: 0 2px 8px rgba(184, 58, 18, .3);
+    }
+
+    .chat-user.is-unread {
+      background: rgba(201, 150, 59, .04);
+      border-left: 3px solid var(--gold);
+    }
+
+    .chat-user.is-unread .cu-name {
+      color: var(--gold-lt);
+      font-weight: 700;
+    }
+
+    .chat-user.is-unread .cu-preview {
+      color: var(--parchment2);
+      font-weight: 500;
+    }
+
+    .chat-window {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .chat-win-head {
+      padding: .85rem 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      flex-shrink: 0;
+    }
+
+    .chat-win-name {
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    .chat-win-status {
+      font-size: .7rem;
+      color: var(--sage-lt);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+    }
+
+    .msg {
+      max-width: 72%;
+      padding: .6rem .85rem;
+      border-radius: 8px;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+
+    .msg-admin {
+      background: var(--gold);
+      color: var(--ink);
+      align-self: flex-end;
+      border-radius: 8px 8px 2px 8px;
+    }
+
+    .msg-donor {
+      background: var(--ink4);
+      color: var(--parchment2);
+      align-self: flex-start;
+      border-radius: 8px 8px 8px 2px;
+    }
+
+    .msg-time {
+      font-size: .63rem;
+      opacity: .6;
+      margin-top: .15rem;
+    }
+
+    .chat-input-row {
+      padding: .75rem 1rem;
+      border-top: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      gap: .55rem;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--ink4);
+      border: 1px solid rgba(255, 255, 255, .07);
+      color: var(--parchment);
+      padding: .58rem .88rem;
+      border-radius: 4px;
+      font-family: var(--font-ui);
+      font-size: .84rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--gold);
+    }
+
+    .chat-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--parchment4);
+      font-size: .83rem;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    /* PROFILE */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .profile-card {
+      background: var(--ink3);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      padding: 1.3rem;
+    }
+
+    .profile-card h3 {
+      font-family: var(--font-d);
+      font-size: 1rem;
+      margin-bottom: .8rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .42rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .03);
+      font-size: .82rem;
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-row .pl {
+      color: var(--parchment4);
+    }
+
+    .profile-row .pv {
+      color: var(--parchment);
+      text-align: right;
+    }
+
+    /* ACTIVITY */
+    .act-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .8rem;
+      padding: .7rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .03);
+    }
+
+    .act-item:last-child {
+      border-bottom: none;
+    }
+
+    .act-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .82rem;
+      flex-shrink: 0;
+    }
+
+    .act-body {
+      flex: 1;
+    }
+
+    .act-action {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    .act-detail {
+      font-size: .73rem;
+      color: var(--parchment3);
+      margin-top: .1rem;
+    }
+
+    .act-time {
+      font-size: .67rem;
+      color: var(--parchment4);
+      white-space: nowrap;
+    }
+
+    /* CHARTS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .chart-card {
+      background: var(--ink3);
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      padding: 1.3rem;
+    }
+
+    .chart-title-sm {
+      font-size: .9rem;
+      font-weight: 600;
+      margin-bottom: .2rem;
+    }
+
+    .chart-sub-sm {
+      font-size: .73rem;
+      color: var(--parchment4);
+      margin-bottom: 1rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 220px;
+    }
+
+    /* MISC */
+    .bank-viz-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(201, 150, 59, .08);
+      border: 1px solid rgba(201, 150, 59, .15);
+      color: var(--gold);
+      padding: .5rem 1rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .8rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      transition: all .15s;
+    }
+
+    .bank-viz-link:hover {
+      background: rgba(201, 150, 59, .14);
+    }
+
+    .gl-loading {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--parchment4);
+      font-size: .83rem;
+    }
+
+    .gl-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(201, 150, 59, .2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin-right: .4rem;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .gl-empty {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--parchment4);
+    }
+
+    .gl-empty .e-icon {
+      font-size: 2.5rem;
+      margin-bottom: .7rem;
+      opacity: .4;
+    }
+
+    .gl-empty .e-title {
+      font-family: var(--font-d);
+      font-size: 1rem;
+      color: var(--parchment3);
+      margin-bottom: .3rem;
+    }
+
+    .gl-empty .e-sub {
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+
+    .info-box {
+      background: rgba(201, 150, 59, .06);
+      border: 1px solid rgba(201, 150, 59, .12);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      font-size: .84rem;
+      color: var(--parchment2);
+      line-height: 1.65;
+    }
+
+    .info-box strong {
+      color: var(--gold);
+    }
+
+    #gl-toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--ink3);
+      border: 1px solid rgba(201, 150, 59, .25);
+      border-radius: 8px;
+      padding: .85rem 1.3rem;
+      font-size: .83rem;
+      z-index: 1000;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all .3s var(--ease);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      max-width: 300px;
+    }
+
+    #gl-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #gl-toast.t-success {
+      border-color: rgba(75, 175, 128, .35);
+    }
+
+    #gl-toast.t-error {
+      border-color: rgba(184, 58, 18, .35);
+    }
+
+    @media(max-width:1100px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Hamburger button */
+    .sb-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: background .15s;
+      flex-shrink: 0;
+      margin-right: .7rem;
+    }
+
+    .sb-hamburger:hover {
+      background: rgba(201, 150, 59, .12);
+      border-color: rgba(201, 150, 59, .25);
+    }
+
+    .sb-hamburger span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--parchment2);
+      border-radius: 2px;
+      transition: transform .28s var(--ease), opacity .2s, width .2s;
+      transform-origin: center;
+    }
+
+    .sb-hamburger.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .sb-hamburger.open span:nth-child(2) {
+      opacity: 0;
+      width: 0;
+    }
+
+    .sb-hamburger.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Sidebar overlay */
+    .sb-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      backdrop-filter: blur(3px);
+      z-index: 99;
+      opacity: 0;
+      transition: opacity .28s;
+    }
+
+    .sb-overlay.open {
+      opacity: 1;
+    }
+
+    @media(max-width:768px) {
+      .sb-hamburger {
+        display: flex;
+      }
+
+      .sb-overlay {
+        display: block;
+      }
+
+      .gl-sidebar {
+        transform: translateX(-100%);
+        transition: transform .3s var(--ease);
+      }
+
+      .gl-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .gl-main {
+        margin-left: 0;
+      }
+
+      .gl-content {
+        padding: 1rem;
+      }
+
+      .heatmap-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .gl-topbar {
+        padding: .75rem 1rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .welcome {
+        flex-direction: column;
+        gap: .5rem;
+      }
+
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gl-form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-date {
+        display: none;
+      }
+    }
+
+    @media(max-width:480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="gl-sidebar">
+    <div class="sb-brand"><a class="brand-logo" href="index.html">GinjoLinker</a>
+      <div class="brand-sub">Admin Panel</div>
+    </div>
+    <nav style="flex:1;padding:.4rem 0;">
+      <div class="nav-group"><span class="nav-group-label">Overview</span>
+        <div class="nav-link active" onclick="showPanel('dashboard',this)"><span class="nl-icon"
+            title="Dashboard">📊</span>Dashboard
+        </div>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">People</span>
+        <div class="nav-link" onclick="showPanel('affluents',this)"><span class="nl-icon"
+            title="Affluent Donors">💰</span>Affluents<span class="nav-badge" id="badge-pending"
+            style="display:none">0</span></div>
+        <div class="nav-link" onclick="showPanel('destitutes',this)"><span class="nl-icon"
+            title="Destitute Beneficiaries">🤝</span>Destitutes</div>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Operations</span>
+        <div class="nav-link" onclick="showPanel('matching',this)"><span class="nl-icon"
+            title="Connection Matching">🔗</span>Matching</div>
+        <div class="nav-link" onclick="showPanel('history',this)"><span class="nl-icon"
+            title="History Log">📋</span>History</div>
+        <div class="nav-link" onclick="showPanel('chat',this)"><span class="nl-icon"
+            title="Admin Chat Messages">💬</span>Messages<span class="nav-badge" id="badge-chat"
+            style="display:none">!</span></div>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Content</span>
+        <div class="nav-link" onclick="window.open('blog.html','_blank')"><span class="nl-icon"
+            title="Manage Blog Posts">📝</span>Blog Posts
+        </div>
+
+        <div class="nav-link" onclick="showPanel('bank',this)"><span class="nl-icon"
+            title="Bank Information Visualizer">🏦</span>Bank Info</div>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Analytics</span>
+        <div class="nav-link" onclick="showPanel('reports',this)"><span class="nl-icon"
+            title="Statistical Reports">📈</span>Reports</div>
+        <div class="nav-link" onclick="showPanel('activity',this)"><span class="nl-icon"
+            title="System Activity Tracker">🕐</span>Activity Log</div>
+      </div>
+    </nav>
+    <div class="sb-user">
+      <div class="user-pill">
+        <div class="user-ava" id="sb-user-avatar">A</div>
+        <div>
+          <div class="user-meta-name" id="sb-user-name">Admin</div>
+          <div class="user-meta-role" id="sb-user-role">Super Admin</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <div class="gl-main">
+    <div class="gl-topbar">
+      <button class="sb-hamburger" id="sb-hamburger" aria-label="Toggle menu" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbar-date"></span>
+        <button class="theme-btn" onclick="toggleAdminTheme()" id="theme-btn" title="Toggle theme">🌙</button>
+        <div class="notif-wrap">
+          <button class="notif-btn" onclick="toggleNotif()">🔔<span class="notif-dot" id="notif-dot"></span></button>
+          <div class="notif-panel" id="notif-panel">
+            <div class="np-head"><span class="np-title">Notifications</span><button class="np-clear"
+                onclick="clearNotifs()">Mark all read</button></div>
+            <div id="notif-list">
+              <div class="np-empty">No notifications</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gl-content">
+
+      <!-- DASHBOARD -->
+      <div class="gl-panel active" id="panel-dashboard">
+        <div class="welcome">
+          <div>
+            <h2>Good day, <em id="wlc-name">Admin</em>.</h2>
+            <p>Here's what's happening in Ginjo Kebele today.</p>
+          </div>
+          <div class="welcome-icon">🌟</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" style="--card-accent:var(--gold)">
+            <div class="sc-icon">💰</div>
+            <div class="sc-label">Total Affluents</div>
+            <div class="sc-num" id="s-af">—</div>
+            <div class="sc-sub sc-warn" id="s-pend"></div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--cobalt-lt)">
+            <div class="sc-icon">🤝</div>
+            <div class="sc-label">Total Destitutes</div>
+            <div class="sc-num" id="s-de">—</div>
+            <div class="sc-sub" id="s-wait"></div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--sage-lt)">
+            <div class="sc-icon">🔗</div>
+            <div class="sc-label">Active Matches</div>
+            <div class="sc-num" id="s-ma">—</div>
+            <div class="sc-sub sc-up" id="s-comp"></div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--crimson-lt)">
+            <div class="sc-icon">❤</div>
+            <div class="sc-label">People Supported</div>
+            <div class="sc-num" id="s-su">—</div>
+            <div class="sc-sub sc-up">↑ growing</div>
+          </div>
+        </div>
+        <div class="gl-section-head">
+          <div class="gl-section-title">Pending Approvals</div><button class="btn btn-primary btn-sm"
+            onclick="showPanel('affluents',null)">View All →</button>
+        </div>
+        <div class="gl-table-wrap">
+          <table class="gl-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>City</th>
+                <th>Types</th>
+                <th>Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pending-tbody">
+              <tr>
+                <td colspan="6" class="gl-loading"><span class="gl-spinner"></span>Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AFFLUENTS -->
+      <div class="gl-panel" id="panel-affluents">
+        <div class="gl-section-head">
+          <div class="gl-section-title">All Affluent Donors</div>
+          <div class="gl-section-actions">
+            <div class="gl-search"><span>🔍</span><input type="text" placeholder="Search…"
+                oninput="filterAffluents(this.value)" /></div><button class="btn btn-ghost btn-sm"
+              onclick="exportCSV(allAffluents,'affluents')">⬇ CSV</button><button class="btn btn-ghost btn-sm"
+              onclick="printAffluents()">🖨 Print</button>
+          </div>
+        </div>
+        <div class="gl-table-wrap">
+          <table class="gl-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Types</th>
+                <th>Status</th>
+                <th>Since</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="af-tbody">
+              <tr>
+                <td colspan="9" class="gl-loading"><span class="gl-spinner"></span>Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DESTITUTES -->
+      <div class="gl-panel" id="panel-destitutes">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Registered Destitutes</div>
+          <div class="gl-section-actions">
+            <div class="gl-search"><span>🔍</span><input type="text" placeholder="Search…"
+                oninput="filterDestitutes(this.value)" /></div><button class="btn btn-primary btn-sm"
+              onclick="openModal('modal-dest')">+ Register New</button><button class="btn btn-ghost btn-sm"
+              onclick="exportCSV(allDestitutes,'destitutes')">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="heatmap-grid">
+          <div class="hm-card hm-finance">
+            <div class="hm-icon">💰</div>
+            <div class="hm-lbl">Financial Need</div>
+            <div class="hm-cnt" id="hm-f">—</div>
+            <div class="hm-sub">need financial aid</div>
+            <div class="hm-bar">
+              <div class="hm-fill" id="hm-f-bar" style="background:var(--gold);width:0%"></div>
+            </div>
+          </div>
+          <div class="hm-card hm-health">
+            <div class="hm-icon">🏥</div>
+            <div class="hm-lbl">Health Need</div>
+            <div class="hm-cnt" id="hm-h">—</div>
+            <div class="hm-sub">need health support</div>
+            <div class="hm-bar">
+              <div class="hm-fill" id="hm-h-bar" style="background:var(--cobalt-lt);width:0%"></div>
+            </div>
+          </div>
+          <div class="hm-card hm-material">
+            <div class="hm-icon">📦</div>
+            <div class="hm-lbl">Material Need</div>
+            <div class="hm-cnt" id="hm-m">—</div>
+            <div class="hm-sub">need material goods</div>
+            <div class="hm-bar">
+              <div class="hm-fill" id="hm-m-bar" style="background:var(--sage-lt);width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="gl-table-wrap">
+          <table class="gl-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Kebele/Zone</th>
+                <th>Needs</th>
+                <th>Goal Progress</th>
+                <th>Status</th>
+                <th>Since</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="de-tbody">
+              <tr>
+                <td colspan="9" class="gl-loading"><span class="gl-spinner"></span>Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MATCHING -->
+      <div class="gl-panel" id="panel-matching">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Donation Matching</div><button class="btn btn-primary btn-sm"
+            onclick="openMatchModal()">+ Create Match</button>
+        </div>
+        <div class="match-grid" id="match-grid">
+          <div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="gl-panel" id="panel-history">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Donation History</div>
+          <div class="gl-section-actions"><button class="btn btn-ghost btn-sm" onclick="printHistory()">🖨
+              Print</button><button class="btn btn-ghost btn-sm" onclick="exportCSV(allMatches,'matches')">⬇
+              CSV</button></div>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;" id="hist-filters">
+          <button class="btn btn-primary btn-sm" onclick="filterHistory('all',this)">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterHistory('proposed',this)">Proposed</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterHistory('accepted',this)">Accepted</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterHistory('completed',this)">Completed</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterHistory('cancelled',this)">Cancelled</button>
+        </div>
+        <div class="gl-table-wrap">
+          <table class="gl-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Donor</th>
+                <th>Recipient</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody">
+              <tr>
+                <td colspan="8" class="gl-loading"><span class="gl-spinner"></span>Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="gl-panel" id="panel-chat">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Donor Messages</div>
+        </div>
+        <div class="chat-container">
+          <div class="chat-list">
+            <div class="chat-list-head">Active Donors</div>
+            <div id="chat-users" style="overflow-y:auto;flex:1;">
+              <div class="gl-loading" style="padding:1.5rem"><span class="gl-spinner"></span></div>
+            </div>
+          </div>
+          <div class="chat-window">
+            <div class="chat-win-head" id="chat-win-head">
+              <div>
+                <div class="chat-win-name">Select a donor</div>
+                <div class="chat-win-status">to start messaging</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-empty">👆 Select a donor from the list to view messages.</div>
+            </div>
+            <div class="chat-input-row">
+              <textarea class="chat-input" id="chat-input" placeholder="Type a message…" style="resize:none;height:50px"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+              <button class="btn btn-primary btn-sm" onclick="sendMsg()">Send →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANK -->
+      <div class="gl-panel" id="panel-bank">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Bank Information</div>
+        </div>
+        <a class="bank-viz-link" href="bank-viz.html" target="_blank">📊 Open Full Bank Visualization Dashboard →</a>
+        <div class="info-box"><strong>⚠ Important:</strong> GinjoLinker does not process or hold bank transactions. All
+          financial donations are made directly through CBE branches or CBE Birr app. This system tracks and records
+          those transfers for transparency only.</div>
+        <div class="profile-grid">
+          <div class="profile-card">
+            <h3>Branch Details</h3>
+            <div class="profile-row"><span class="pl">Bank</span><span class="pv">Commercial Bank of Ethiopia</span>
+            </div>
+            <div class="profile-row"><span class="pl">Branch</span><span class="pv">Ginjo Branch</span></div>
+            <div class="profile-row"><span class="pl">City</span><span class="pv">Jimma</span></div>
+            <div class="profile-row"><span class="pl">Region</span><span class="pv">Oromia</span></div>
+            <div class="profile-row"><span class="pl">Sub-City</span><span class="pv">Ginjo</span></div>
+          </div>
+          <div class="profile-card">
+            <h3>Donation Process</h3>
+            <div class="profile-row"><span class="pl">Step 1</span><span class="pv">Admin creates match</span></div>
+            <div class="profile-row"><span class="pl">Step 2</span><span class="pv">Donor transfers via CBE</span></div>
+            <div class="profile-row"><span class="pl">Step 3</span><span class="pv">Admin records transfer</span></div>
+            <div class="profile-row"><span class="pl">Step 4</span><span class="pv">Match marked complete</span></div>
+            <div class="profile-row"><span class="pl">Tracking</span><span class="pv">Full history maintained</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="gl-panel" id="panel-reports">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Reports & Analytics</div>
+        </div>
+        <div class="stats-grid" style="margin-bottom:1.5rem;">
+          <div class="stat-card" style="--card-accent:var(--gold)">
+            <div class="sc-icon">💰</div>
+            <div class="sc-label">Total Donors</div>
+            <div class="sc-num" id="r-af">—</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--cobalt-lt)">
+            <div class="sc-icon">🤝</div>
+            <div class="sc-label">Total Recipients</div>
+            <div class="sc-num" id="r-de">—</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--sage-lt)">
+            <div class="sc-icon">✅</div>
+            <div class="sc-label">Completed</div>
+            <div class="sc-num" id="r-comp">—</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--crimson-lt)">
+            <div class="sc-icon">⏳</div>
+            <div class="sc-label">Waiting</div>
+            <div class="sc-num" id="r-wait">—</div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title-sm">Donation Type Distribution</div>
+            <div class="chart-sub-sm">Finance / Health / Material breakdown</div>
+            <div class="chart-wrap"><canvas id="chart-types"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title-sm">Match Status Overview</div>
+            <div class="chart-sub-sm">Proposed / Accepted / Completed / Cancelled</div>
+            <div class="chart-wrap"><canvas id="chart-status"></canvas></div>
+          </div>
+        </div>
+        <a class="bank-viz-link" href="bank-viz.html" target="_blank">📊 Open Bank Visualization Dashboard →</a>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="printAffluents()">🖨 Print Donors</button>
+          <button class="btn btn-ghost" onclick="printDestitutes()">🖨 Print Destitutes</button>
+          <button class="btn btn-ghost" onclick="printHistory()">🖨 Match History</button>
+          <button class="btn btn-ghost" onclick="exportCSV(allAffluents,'affluents')">⬇ Donors CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV(allDestitutes,'destitutes')">⬇ Destitutes CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV(allMatches,'matches')">⬇ Matches CSV</button>
+        </div>
+      </div>
+
+      <!-- ACTIVITY LOG -->
+      <div class="gl-panel" id="panel-activity">
+        <div class="gl-section-head">
+          <div class="gl-section-title">Activity Log</div><button class="btn btn-ghost btn-sm"
+            onclick="loadActivity()">↻ Refresh</button>
+        </div>
+        <div style="background:var(--ink3);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:1.2rem;">
+          <div id="activity-list">
+            <div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>
+          </div>
+        </div>
+      </div>
+
+
+
+
+    </div>
+  </div>
+
+  <!-- MODAL: Register Destitute -->
+  <div class="gl-modal-bg" id="modal-dest">
+    <div class="gl-modal">
+      <div class="gl-modal-head">
+        <div class="gl-modal-title">Register Destitute</div><button class="gl-modal-close"
+          onclick="closeModal('modal-dest')">✕</button>
+      </div>
+      <div class="gl-modal-body">
+        <div class="gl-form-row">
+          <div class="gl-form-group"><label class="gl-label">First Name *</label><input class="gl-input" id="d-fn"
+              placeholder="Abebe" /></div>
+          <div class="gl-form-group"><label class="gl-label">Last Name *</label><input class="gl-input" id="d-ln"
+              placeholder="Girma" /></div>
+        </div>
+        <div class="gl-form-row">
+          <div class="gl-form-group">
+            <label class="gl-label">Phone</label>
+            <div style="display:flex; gap:.4rem; align-items:center;">
+              <select id="d-country-code" class="gl-select"
+                style="max-width:115px; padding-right:1.2rem; flex-shrink:0; box-sizing:border-box; background:var(--ink4); color:var(--parchment3); border:1px solid rgba(255,255,255,.07); border-radius:4px; font-size:.86rem; height:41px;">
+                <option value="+251">+251 (ET)</option>
+              </select>
+              <input class="gl-input" type="tel" id="d-ph" placeholder="912345678" style="flex:1;" />
+            </div>
+          </div>
+          <div class="gl-form-group"><label class="gl-label">Age</label><input class="gl-input" type="number" id="d-age"
+              placeholder="35" /></div>
+        </div>
+        <div class="gl-form-row">
+          <div class="gl-form-group"><label class="gl-label">Kebele</label><input class="gl-input" id="d-ke"
+              placeholder="Ginjo Kebele" /></div>
+          <div class="gl-form-group"><label class="gl-label">Zone</label><input class="gl-input" id="d-zo"
+              placeholder="Jimma Zone" /></div>
+        </div>
+        <div class="gl-form-row">
+          <div class="gl-form-group"><label class="gl-label">Address</label><input class="gl-input" id="d-ad"
+              placeholder="Full address" /></div>
+          <div class="gl-form-group"><label class="gl-label">Goal Amount (ETB)</label><input class="gl-input"
+              type="number" id="d-goal" placeholder="5000" /></div>
+        </div>
+        <div class="gl-form-group"><label class="gl-label">Notes</label><input class="gl-input" id="d-notes"
+            placeholder="Additional info…" /></div>
+        <div class="gl-form-group"><label class="gl-label">Story (displayed to donors)</label><textarea
+            class="gl-textarea" id="d-story"
+            placeholder="Tell the beneficiary's story — who they are, their situation, and what help they need…"
+            style="min-height:90px"></textarea></div>
+        <div class="gl-form-group"><label class="gl-label">Needs</label>
+          <div class="check-row"><label class="check-item"><input type="checkbox" id="d-fi"
+                style="accent-color:var(--gold)" /> 💰 Financial</label><label class="check-item"><input type="checkbox"
+                id="d-he" style="accent-color:var(--gold)" /> 🏥 Health</label><label class="check-item"><input
+                type="checkbox" id="d-ma" style="accent-color:var(--gold)" /> 📦 Material</label></div>
+        </div>
+        <div style="margin-top:.6rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.05)">
+          <div
+            style="font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.7rem">
+            💳 Bank Account Info (for direct donor transfers)</div>
+          <div class="gl-form-row">
+            <div class="gl-form-group"><label class="gl-label">CBE Account Number</label><input class="gl-input"
+                id="d-cbe-acc" placeholder="e.g. 1000900001234" /></div>
+            <div class="gl-form-group"><label class="gl-label">CBE Account Name</label><input class="gl-input"
+                id="d-cbe-name" placeholder="Full name on account" /></div>
+          </div>
+          <div class="gl-form-group"><label class="gl-label">Telebirr Number (optional)</label><input class="gl-input"
+              id="d-telebirr" placeholder="e.g. 0912000001" /></div>
+        </div>
+      </div>
+      <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+          onclick="closeModal('modal-dest')">Cancel</button><button class="btn btn-primary btn-sm"
+          onclick="submitDestitute()">Register →</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Create Match -->
+  <div class="gl-modal-bg" id="modal-match">
+    <div class="gl-modal">
+      <div class="gl-modal-head">
+        <div class="gl-modal-title">Create Donation Match</div><button class="gl-modal-close"
+          onclick="closeModal('modal-match')">✕</button>
+      </div>
+      <div class="gl-modal-body">
+        <div class="gl-form-group"><label class="gl-label">Donor (Affluent)</label><select class="gl-select" id="m-af">
+            <option value="">— Choose donor —</option>
+          </select></div>
+        <div class="gl-form-group"><label class="gl-label">Recipient (Destitute)</label><select class="gl-select"
+            id="m-de">
+            <option value="">— Choose recipient —</option>
+          </select></div>
+        <div class="gl-form-row" style="grid-template-columns: 1fr;">
+          <div class="gl-form-group"><label class="gl-label">Donation Type</label><select class="gl-select" id="m-ty">
+              <option value="Finance">💰 Financial</option>
+              <option value="Health">🏥 Health</option>
+              <option value="Material">📦 Material</option>
+            </select></div>
+        </div>
+      </div>
+      <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+          onclick="closeModal('modal-match')">Cancel</button><button class="btn btn-primary btn-sm"
+          onclick="submitMatch()">Create Match →</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Affluent -->
+  <div class="gl-modal-bg" id="modal-edit-af">
+    <div class="gl-modal">
+      <div class="gl-modal-head">
+        <div class="gl-modal-title">Edit Donor</div><button class="gl-modal-close"
+          onclick="closeModal('modal-edit-af')">✕</button>
+      </div>
+      <div class="gl-modal-body">
+        <div class="gl-form-group"><label class="gl-label">Status</label><select class="gl-select" id="ea-status">
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+            <option value="inactive">Inactive</option>
+          </select></div>
+        <div class="gl-form-group"><label class="gl-label">Donation Types</label>
+          <div class="check-row"><label class="check-item"><input type="checkbox" id="ea-fi"
+                style="accent-color:var(--gold)" /> 💰 Financial</label><label class="check-item"><input type="checkbox"
+                id="ea-he" style="accent-color:var(--gold)" /> 🏥 Health</label><label class="check-item"><input
+                type="checkbox" id="ea-ma" style="accent-color:var(--gold)" /> 📦 Material</label></div>
+        </div>
+        <input type="hidden" id="ea-id" />
+      </div>
+      <div class="gl-modal-footer"><button class="btn btn-ghost btn-sm"
+          onclick="closeModal('modal-edit-af')">Cancel</button><button class="btn btn-primary btn-sm"
+          onclick="submitEditAfluent()">Save Changes</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Destitute Profile -->
+  <div class="gl-modal-bg" id="modal-dest-profile">
+    <div class="gl-modal" style="max-width:580px">
+      <div class="gl-modal-head">
+        <div class="gl-modal-title">Beneficiary Profile</div><button class="gl-modal-close"
+          onclick="closeModal('modal-dest-profile')">✕</button>
+      </div>
+      <div class="gl-modal-body" id="dest-profile-content">
+        <div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gl-toast"><span class="t-icon"></span><span class="t-text"></span></div>
+
+  <script>
+    const API = (window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost') + '/ginjo-linker/backend/';
+    let allAffluents = [], allDestitutes = [], allMatches = [];
+    let historyFilter = 'all', chatDonorId = null, chartsBuilt = false;
+
+    const user = JSON.parse(localStorage.getItem('gl_user') || 'null');
+    if (!user || user.role !== 'admin') window.location.href = 'login.html';
+    document.getElementById('sb-user-name').textContent = user.name;
+    document.getElementById('sb-user-role').textContent = user.position || 'Admin';
+    document.getElementById('sb-user-avatar').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('wlc-name').textContent = user.name.split(' ')[0];
+    document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-ET', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    // THEME
+    const savedAdminTheme = localStorage.getItem('gl_admin_theme') || 'dark';
+    if (savedAdminTheme === 'light') { document.body.classList.add('light-mode'); document.getElementById('theme-btn').textContent = '☀️'; }
+    function toggleAdminTheme() { const isLight = document.body.classList.toggle('light-mode'); localStorage.setItem('gl_admin_theme', isLight ? 'light' : 'dark'); document.getElementById('theme-btn').textContent = isLight ? '☀️' : '🌙'; }
+
+    function toast(msg, type = 'success') { const t = document.getElementById('gl-toast'); t.querySelector('.t-icon').textContent = type === 'success' ? '✓' : '✕'; t.querySelector('.t-text').textContent = msg; t.className = 'show t-' + type; clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 3500); }
+    function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('en-ET', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    function fmtDateTime(d) { if (!d) return '—'; return new Date(d).toLocaleString('en-ET', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    function fmtCurrency(n) { return 'ETB ' + (parseFloat(n || 0)).toLocaleString('en-ET', { minimumFractionDigits: 2 }); }
+    function statusBadge(s) { const m = { pending: 'b-gold', active: 'b-green', inactive: 'b-gray', waiting: 'b-blue', matched: 'b-gold', supported: 'b-green', proposed: 'b-gold', accepted: 'b-blue', completed: 'b-green', cancelled: 'b-gray' }; const i = { pending: '⏳', active: '✓', inactive: '○', waiting: '◷', matched: '🔗', supported: '❤', proposed: '⏳', accepted: '✓', completed: '★', cancelled: '✕' }; return `<span class="badge ${m[s] || 'b-gray'}">${i[s] || ''} ${s}</span>`; }
+    function typePills(f, h, m) { let s = ''; if (f) s += '<span class="badge b-gold">💰</span> '; if (h) s += '<span class="badge b-blue">🏥</span> '; if (m) s += '<span class="badge b-green">📦</span>'; return s || '<span style="color:var(--parchment4)">—</span>'; }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    async function api(path, method = 'GET', body = null) { const opts = { method, headers: { 'Content-Type': 'application/json' } }; if (body) opts.body = JSON.stringify(body); const res = await fetch(API + path, opts); return res.json(); }
+    function exportCSV(rows, filename) { if (!rows.length) { toast('No data.', 'error'); return; } const hs = Object.keys(rows[0]); const csv = [hs.join(','), ...rows.map(r => hs.map(h => `"${(r[h] || '').toString().replace(/"/g, '""')}"`).join(','))].join('\n'); const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = filename + '_' + Date.now() + '.csv'; a.click(); toast('CSV exported ✓'); }
+    function printSection(title, html) { const w = window.open('', '_blank'); w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>body{font-family:Georgia,serif;color:#1a1a1a;padding:2rem;max-width:900px;margin:0 auto;}h1{font-size:1.6rem;margin-bottom:.4rem;}p{font-size:.8rem;color:#666;margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:2px solid #C9963B;}table{width:100%;border-collapse:collapse;font-size:.83rem;}th{text-align:left;padding:.55rem .7rem;background:#f5f0e8;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#555;}td{padding:.6rem .7rem;border-bottom:1px solid #eee;color:#333;}</style></head><body><h1>${title}</h1><p>Generated: ${new Date().toLocaleString()} · GinjoLinker · Ginjo Kebele</p>${html}</body></html>`); w.document.close(); setTimeout(() => w.print(), 400); }
+    function printAffluents() { const rows = allAffluents.map(a => `<tr><td>${a.Affluent_ID}</td><td>${a.F_name} ${a.M_name || ''} ${a.L_name}</td><td>${a.Email}</td><td>${a.City || '—'}</td><td>${a.Status}</td><td>${fmtDate(a.Created_At)}</td></tr>`.replace(/\s+/g, ' ')).join(''); printSection('All Affluent Donors', `<table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>City</th><th>Status</th><th>Registered</th></tr></thead><tbody>${rows}</tbody></table>`); }
+    function printDestitutes() { const rows = allDestitutes.map(d => `<tr><td>${d.Kebele_ID}</td><td>${d.F_name} ${d.L_name}</td><td>${d.Phone_No || '—'}</td><td>${d.Kebele || '—'}</td><td>${d.Status}</td><td>${fmtDate(d.Registered_At)}</td></tr>`).join(''); printSection('All Destitute Beneficiaries', `<table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Kebele</th><th>Status</th><th>Registered</th></tr></thead><tbody>${rows}</tbody></table>`); }
+    function printHistory() {
+      const rows = allMatches.map(m => {
+        const isPhysical = m.Match_Type !== 'Finance' && m.Status === 'completed';
+        let qtyStr = '';
+        if (isPhysical) {
+          if (m.Quantity && m.Unit) {
+            qtyStr = `${m.Quantity} ${m.Unit}`;
+          } else if (m.Donation_Note) {
+            const match = m.Donation_Note.match(/Qty:\s*([^|]+)/i);
+            if (match) qtyStr = match[1].trim();
+          }
+          if (!qtyStr) {
+            qtyStr = m.Match_Type + ' Aid';
+          }
+        }
+        const amountVal = m.Amount > 0 ? fmtCurrency(m.Amount) : (isPhysical ? qtyStr : '—');
+        return `<tr><td>${m.Match_ID}</td><td>${m.Affluent_Name || '—'}</td><td>${m.Destitute_Name || '—'}</td><td>${m.Match_Type}</td><td>${amountVal}</td><td>${m.Status}</td><td>${fmtDate(m.Matched_At)}</td></tr>`;
+      }).join('');
+      printSection('Donation Match History', `<table><thead><tr><th>#</th><th>Donor</th><th>Recipient</th><th>Type</th><th>Amount / Item Details</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+    function logout() {
+      localStorage.removeItem('gl_user');
+      sessionStorage.clear();
+      fetch(API + 'auth/logout.php', { method: 'POST' })
+        .catch(() => { })
+        .finally(() => {
+          window.location.href = 'login.html';
+        });
+    }
+
+    const panelTitles = { dashboard: 'Dashboard', affluents: 'Affluent Donors', destitutes: 'Destitute Beneficiaries', matching: 'Donation Matching', history: 'Donation History', chat: 'Donor Messages', bank: 'Bank Information', reports: 'Reports & Analytics', activity: 'Activity Log' };
+    function showPanel(name, el) {
+      document.querySelectorAll('.gl-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.getElementById('panel-' + name)?.classList.add('active');
+      if (el) el.classList.add('active');
+      document.getElementById('topbar-title').textContent = panelTitles[name] || name;
+      if (name === 'affluents') loadAffluents();
+      if (name === 'destitutes') loadDestitutes();
+      if (name === 'matching') loadMatches();
+      if (name === 'history') loadHistory();
+      if (name === 'chat') loadChatUsers();
+      if (name === 'reports') loadReports();
+      if (name === 'activity') loadActivity();
+    }
+
+    // NOTIFICATIONS
+    function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+    document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) document.getElementById('notif-panel').classList.remove('open'); });
+    async function loadNotifications() {
+      try {
+        const data = await api(`notifications/index.php?role=admin&user_id=${user.id}`);
+        const notifs = data.data?.notifications || [];
+        const unread = data.data?.unread || 0;
+        const dot = document.getElementById('notif-dot');
+        if (unread > 0) { dot.textContent = unread; dot.style.display = 'flex'; } else dot.style.display = 'none';
+        const list = document.getElementById('notif-list');
+        if (!notifs.length) { list.innerHTML = '<div class="np-empty">No notifications</div>'; return; }
+        list.innerHTML = notifs.map(n => `<div class="np-item ${n.Is_Read ? '' : 'unread'}"><div class="np-item-title">${n.Title}</div><div class="np-item-msg">${n.Message}</div><div class="np-item-time">${fmtDateTime(n.Created_At)}</div></div>`).join('');
+      } catch { }
+    }
+    async function clearNotifs() { await api('notifications/index.php', 'PUT', { role: 'admin', user_id: user.id }); loadNotifications(); toast('Notifications cleared ✓'); }
+    async function loadChatBadge() {
+      try {
+        const data = await api(`chat/index.php?unread=1&role=admin&user_id=${user.id}`);
+        const count = parseInt(data.data?.cnt || 0);
+        const badge = document.getElementById('badge-chat');
+        if (count > 0) {
+          badge.textContent = count;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+      } catch (e) { }
+    }
+    setInterval(() => { loadNotifications(); loadChatBadge(); }, 30000); loadNotifications(); loadChatBadge();
+
+    async function logActivity(action, details) { try { await api('activity/index.php', 'POST', { role: 'admin', actor_id: user.id, name: user.name, action, details }); } catch { } }
+    async function createNotification(role, userId, type, title, message) { try { await api('notifications/index.php', 'POST', { role, user_id: userId, type, title, message }); } catch { } }
+
+    // DASHBOARD
+    async function loadDashboard() {
+      try {
+        const [a, d, m] = await Promise.all([api('affluent/index.php'), api('destitute/index.php'), api('match/index.php')]);
+        allAffluents = a.data || []; allDestitutes = d.data || []; allMatches = m.data || [];
+        const pending = allAffluents.filter(x => x.Status === 'pending');
+        document.getElementById('s-af').textContent = allAffluents.length;
+        document.getElementById('s-de').textContent = allDestitutes.length;
+        document.getElementById('s-ma').textContent = allMatches.length;
+        document.getElementById('s-su').textContent = allDestitutes.filter(x => x.Status === 'supported').length;
+        document.getElementById('s-pend').textContent = pending.length + ' pending approval';
+        document.getElementById('s-wait').textContent = allDestitutes.filter(x => x.Status === 'waiting').length + ' waiting for match';
+        document.getElementById('s-comp').textContent = allMatches.filter(x => x.Status === 'completed').length + ' completed';
+        const badge = document.getElementById('badge-pending');
+        badge.textContent = pending.length; badge.style.display = pending.length ? 'inline' : 'none';
+        const tbody = document.getElementById('pending-tbody');
+        if (!pending.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="gl-empty"><div class="e-icon">✓</div><div class="e-title">No pending approvals</div></div></td></tr>`; return; }
+        tbody.innerHTML = pending.map(a => `<tr><td><strong>${a.F_name} ${a.M_name || ''} ${a.L_name}</strong></td><td style="color:var(--parchment3);font-size:.8rem">${a.Email}</td><td>${a.City || '—'}</td><td>${typePills(a.Finance, a.Health, a.Material)}</td><td style="font-size:.73rem;color:var(--parchment4)">${fmtDate(a.Created_At)}</td><td><div style="display:flex;gap:.3rem"><button class="btn btn-success btn-xs" onclick="approveAfluent(${a.Affluent_ID})">✓ Approve</button><button class="btn btn-danger btn-xs" onclick="rejectAfluent(${a.Affluent_ID})">✕ Reject</button></div></td></tr>`.replace(/\s+/g, ' ')).join('');
+        logActivity('Viewed dashboard', '');
+      } catch { document.getElementById('pending-tbody').innerHTML = `<tr><td colspan="6" class="gl-empty">Could not load data. Is XAMPP running?</td></tr>`; }
+    }
+
+    // AFFLUENTS
+    async function loadAffluents() {
+      document.getElementById('af-tbody').innerHTML = `<tr><td colspan="9" class="gl-loading"><span class="gl-spinner"></span>Loading…</td></tr>`;
+      try { const data = await api('affluent/index.php'); allAffluents = data.data || []; renderAffluents(allAffluents); }
+      catch { document.getElementById('af-tbody').innerHTML = `<tr><td colspan="9" class="gl-empty">Failed.</td></tr>`; }
+    }
+    function renderAffluents(list) {
+      const tbody = document.getElementById('af-tbody');
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="9"><div class="gl-empty"><div class="e-icon">👤</div><div class="e-title">No donors yet.</div></div></td></tr>`; return; }
+      tbody.innerHTML = list.map(a => `<tr><td style="color:var(--parchment4);font-size:.73rem">${a.Affluent_ID}</td><td><strong>${a.F_name} ${a.M_name || ''} ${a.L_name}</strong></td><td style="font-size:.78rem;color:var(--parchment3)">${a.Email}</td><td>${a.Phone_No || '—'}</td><td style="font-size:.8rem">${a.City || '—'}</td><td>${typePills(a.Finance, a.Health, a.Material)}</td><td>${statusBadge(a.Status)}</td><td style="font-size:.72rem;color:var(--parchment4)">${fmtDate(a.Created_At)}</td><td><div style="display:flex;gap:.28rem;flex-wrap:wrap">${a.Status === 'pending' ? `<button class="btn btn-success btn-xs" onclick="approveAfluent(${a.Affluent_ID})">✓</button>` : ''}<button class="btn btn-ghost btn-xs" onclick="openEditAfluent(${a.Affluent_ID})">✏</button><button class="btn btn-primary btn-xs" onclick="openMatchModal(${a.Affluent_ID})">🔗</button><button class="btn btn-danger btn-xs" onclick="deleteAfluent(${a.Affluent_ID})">🗑</button></div></td></tr>`.replace(/\s+/g, ' ')).join('');
+    }
+    function filterAffluents(q) { renderAffluents(allAffluents.filter(a => (a.F_name + ' ' + a.L_name + ' ' + a.Email).toLowerCase().includes(q.toLowerCase()))); }
+    async function approveAfluent(id) { await api('affluent/index.php', 'PUT', { id, status: 'active', finance: 1, health: 1, material: 1 }); await createNotification('affluent', id, 'approval', 'Account Approved ✓', 'Your donor account has been approved! You can now receive donation matches.'); toast('Donor approved ✓'); logActivity('Approved donor', 'ID: ' + id); loadDashboard(); if (document.getElementById('panel-affluents').classList.contains('active')) loadAffluents(); }
+    async function rejectAfluent(id) { if (!confirm('Reject this donor?')) return; await api('affluent/index.php', 'PUT', { id, status: 'inactive', finance: 0, health: 0, material: 0 }); toast('Rejected.', 'error'); loadDashboard(); loadAffluents(); }
+    async function deleteAfluent(id) { if (!confirm('Delete this donor permanently?')) return; await api('affluent/index.php?id=' + id, 'DELETE'); toast('Deleted.', 'error'); loadAffluents(); loadDashboard(); }
+    function openEditAfluent(id) { const a = allAffluents.find(x => x.Affluent_ID == id); if (!a) return; document.getElementById('ea-id').value = id; document.getElementById('ea-status').value = a.Status; document.getElementById('ea-fi').checked = !!parseInt(a.Finance); document.getElementById('ea-he').checked = !!parseInt(a.Health); document.getElementById('ea-ma').checked = !!parseInt(a.Material); openModal('modal-edit-af'); }
+    async function submitEditAfluent() { const id = parseInt(document.getElementById('ea-id').value); const payload = { id, status: document.getElementById('ea-status').value, finance: document.getElementById('ea-fi').checked ? 1 : 0, health: document.getElementById('ea-he').checked ? 1 : 0, material: document.getElementById('ea-ma').checked ? 1 : 0 }; const data = await api('affluent/index.php', 'PUT', payload); if (data.success) { toast('Donor updated ✓'); closeModal('modal-edit-af'); loadAffluents(); } else toast(data.message, 'error'); }
+
+    // DESTITUTES
+    async function loadDestitutes() {
+      document.getElementById('de-tbody').innerHTML = `<tr><td colspan="9" class="gl-loading"><span class="gl-spinner"></span>Loading…</td></tr>`;
+      try { const data = await api('destitute/index.php'); allDestitutes = data.data || []; renderDestitutes(allDestitutes); updateHeatmap(allDestitutes); }
+      catch { document.getElementById('de-tbody').innerHTML = `<tr><td colspan="9" class="gl-empty">Failed.</td></tr>`; }
+    }
+    function renderDestitutes(list) {
+      const tbody = document.getElementById('de-tbody');
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="9"><div class="gl-empty"><div class="e-icon">🤝</div><div class="e-title">No destitutes registered.</div><div class="e-sub">Click "+ Register New".</div></div></td></tr>`; return; }
+      tbody.innerHTML = list.map(d => { const goal = parseFloat(d.Goal_Amount || 0), raised = parseFloat(d.Raised_Amount || 0), pct = goal > 0 ? Math.min(100, Math.round(raised / goal * 100)) : 0; return `<tr><td style="color:var(--parchment4);font-size:.73rem">${d.Kebele_ID}</td><td><strong>${d.F_name} ${d.L_name}</strong></td><td>${d.Phone_No || '—'}</td><td style="font-size:.78rem;color:var(--parchment3)">${d.Kebele || '—'} / ${d.Zone || '—'}</td><td>${typePills(d.Finance, d.Health, d.Material)}</td><td style="font-size:.75rem"><div>${fmtCurrency(raised)} / ${fmtCurrency(goal)}</div><div style="background:var(--ink4);border-radius:2px;height:4px;margin-top:3px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--gold);border-radius:2px"></div></div><div style="font-size:.65rem;color:var(--gold);margin-top:2px">${pct}%</div></td><td>${statusBadge(d.Status)}</td><td style="font-size:.72rem;color:var(--parchment4)">${fmtDate(d.Registered_At)}</td><td><div style="display:flex;gap:.28rem"><button class="btn btn-ghost btn-xs" onclick="viewDestProfile(${d.Kebele_ID})">👤</button><button class="btn btn-danger btn-xs" onclick="deleteDestitute(${d.Kebele_ID})">🗑</button></div></td></tr>`; }).join('');
+    }
+    function filterDestitutes(q) { renderDestitutes(allDestitutes.filter(d => (d.F_name + ' ' + d.L_name).toLowerCase().includes(q.toLowerCase()))); }
+    function updateHeatmap(list) { const total = list.length || 1; const fc = list.filter(d => parseInt(d.Finance)).length, hc = list.filter(d => parseInt(d.Health)).length, mc = list.filter(d => parseInt(d.Material)).length; document.getElementById('hm-f').textContent = fc; document.getElementById('hm-h').textContent = hc; document.getElementById('hm-m').textContent = mc; setTimeout(() => { document.getElementById('hm-f-bar').style.width = Math.round(fc / total * 100) + '%'; document.getElementById('hm-h-bar').style.width = Math.round(hc / total * 100) + '%'; document.getElementById('hm-m-bar').style.width = Math.round(mc / total * 100) + '%'; }, 200); }
+    async function submitDestitute() {
+      const f_name = document.getElementById('d-fn').value.trim();
+      const l_name = document.getElementById('d-ln').value.trim();
+      const countryCode = document.getElementById('d-country-code').value; // "+251"
+      let rawPhone = document.getElementById('d-ph').value.trim();
+      rawPhone = rawPhone.replace(/[\s\-\(\)]/g, '');
+      if (rawPhone.startsWith(countryCode)) {
+        rawPhone = rawPhone.substring(countryCode.length);
+      }
+      if (rawPhone.startsWith('251')) {
+        rawPhone = rawPhone.substring(3);
+      }
+      if (rawPhone.startsWith('0')) {
+        rawPhone = rawPhone.substring(1);
+      }
+      const phone = rawPhone ? countryCode + ' ' + rawPhone : '';
+
+      const cbe_account = document.getElementById('d-cbe-acc').value.trim();
+      const cbe_account_name = document.getElementById('d-cbe-name').value.trim();
+
+      if (!f_name || !l_name) { toast('First and last names are required.', 'error'); return; }
+
+      if (cbe_account) {
+        const profileName = `${f_name} ${l_name}`.replace(/\s+/g, ' ').trim().toLowerCase();
+        const accName = cbe_account_name.replace(/\s+/g, ' ').trim().toLowerCase();
+        if (profileName !== accName) {
+          toast('Destitute full profile name and CBE bank account name must match exactly.', 'error');
+          return;
+        }
+      }
+
+      const p = {
+        f_name,
+        l_name,
+        phone,
+        age: document.getElementById('d-age').value,
+        kebele: document.getElementById('d-ke').value.trim(),
+        zone: document.getElementById('d-zo').value.trim(),
+        address: document.getElementById('d-ad').value.trim(),
+        admin_id: user.id,
+        goal_amount: parseFloat(document.getElementById('d-goal').value) || 0,
+        story: document.getElementById('d-story').value.trim(),
+        notes: document.getElementById('d-notes').value.trim(),
+        finance: document.getElementById('d-fi').checked ? 1 : 0,
+        health: document.getElementById('d-he').checked ? 1 : 0,
+        material: document.getElementById('d-ma').checked ? 1 : 0,
+        cbe_account,
+        cbe_account_name,
+        telebirr_no: document.getElementById('d-telebirr').value.trim()
+      };
+
+      const data = await api('destitute/index.php', 'POST', p);
+      if (data.success) {
+        toast('Registration Successful');
+        closeModal('modal-dest');
+        loadDestitutes();
+        loadDashboard();
+        logActivity('Registered destitute', p.f_name + ' ' + p.l_name);
+      } else {
+        toast(data.message, 'error');
+      }
+    }
+    async function deleteDestitute(id) { if (!confirm('Delete?')) return; await api('destitute/index.php?id=' + id, 'DELETE'); toast('Deleted.', 'error'); loadDestitutes(); loadDashboard(); }
+    async function viewDestProfile(id) {
+      openModal('modal-dest-profile');
+      const cont = document.getElementById('dest-profile-content');
+      cont.innerHTML = '<div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>';
+      const data = await api('destitute/index.php?id=' + id); const d = data.data;
+      if (!d) { cont.innerHTML = '<p style="color:var(--parchment4)">Not found.</p>'; return; }
+
+      const goal = parseFloat(d.Goal_Amount || d.goal_amount || 0), raised = parseFloat(d.Raised_Amount || d.raised_amount || 0), pct = goal > 0 ? Math.min(100, Math.round(raised / goal * 100)) : 0;
+      const fName = d.F_name || d.f_name || '';
+      const mName = d.M_name || d.m_name || '';
+      const lName = d.L_name || d.l_name || '';
+      const phone = d.Phone_No || d.phone_no || '—';
+      const dob = d.Date_of_Birth || d.date_of_birth || '';
+      const age = d.Age || d.age || '—';
+      const zone = d.Zone || d.zone || '—';
+      const kebele = d.Kebele || d.kebele || '—';
+      const city = d.City || d.city || '—';
+      const address = d.Address || d.address || '—';
+      const story = d.Story || d.story || '';
+      const notes = d.Notes || d.notes || '';
+      const cbe = d.CBE_Account || d.cbe_account || '';
+      const cbeName = d.CBE_Account_Name || d.cbe_account_name || '';
+      const tele = d.Telebirr_No || d.telebirr_no || '';
+      const status = d.Status || d.status || 'waiting';
+      const idVal = d.Kebele_ID || d.kebele_id || '';
+      const regAt = d.Registered_At || d.registered_at || '';
+
+      cont.innerHTML = `<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.4rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.05)"><div style="width:50px;height:50px;border-radius:50%;background:rgba(74,143,212,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">👤</div><div><div style="font-family:var(--font-d);font-size:1.2rem">${fName} ${mName} ${lName}</div><div style="font-size:.72rem;color:var(--parchment4)">ID: ${idVal} · ${statusBadge(status)}</div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem">
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">Phone</div><div style="font-size:.88rem">${phone}</div></div>
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">Age</div><div style="font-size:.88rem">${age} years</div></div>
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">DOB (Date of Birth)</div><div style="font-size:.88rem">${dob ? fmtDate(dob) : '—'}</div></div>
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">Kebele</div><div style="font-size:.88rem">${kebele}</div></div>
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">City</div><div style="font-size:.88rem">${city}</div></div>
+    <div><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">Zone</div><div style="font-size:.88rem">${zone}</div></div>
+  </div>
+  <div style="margin-bottom:1.2rem"><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.2rem">Full Address</div><div style="font-size:.88rem">${address}</div></div>
+  <div style="margin-bottom:1.2rem"><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.4rem">Needs</div>${typePills(d.Finance || d.finance, d.Health || d.health, d.Material || d.material)}</div>
+  <div style="margin-bottom:1.2rem"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.35rem"><span style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4)">Goal Progress</span><span style="color:var(--gold)">${pct}%</span></div><div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--parchment3);margin-bottom:.4rem"><span>${fmtCurrency(raised)} raised</span><span>${fmtCurrency(goal)} goal</span></div><div style="background:var(--ink4);border-radius:4px;height:8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:linear-gradient(to right,var(--gold),var(--gold-lt));border-radius:4px"></div></div></div>
+  ${story ? `<div style="margin-bottom:.8rem"><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.3rem">Story</div><div style="font-size:.82rem;color:var(--parchment3);line-height:1.65;background:var(--ink4);border-radius:4px;padding:.8rem 1rem">${story}</div></div>` : ''}
+  ${notes ? `<div style="margin-bottom:.8rem"><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment4);margin-bottom:.3rem">Admin Notes</div><div style="background:var(--ink4);border-radius:4px;padding:.8rem 1rem;font-size:.82rem;color:var(--parchment3);line-height:1.6">${notes}</div></div>` : ''}
+  ${(cbe || tele) ? `<div style="background:rgba(201,150,59,.06);border:1px solid rgba(201,150,59,.15);border-radius:6px;padding:.8rem 1rem;margin-bottom:.8rem"><div style="font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.4rem">Bank Account Info</div>${cbe ? `<div style="font-size:.82rem;margin-bottom:.2rem">CBE: <strong>${cbe}</strong> — ${cbeName}</div>` : ''} ${tele ? `<div style="font-size:.82rem">Telebirr: <strong>${tele}</strong></div>` : ''}</div>` : ''}
+  <div style="font-size:.72rem;color:var(--parchment4)">Registered: ${fmtDateTime(regAt)}</div>`;
+    }
+
+    // MATCHING
+    async function loadMatches() { document.getElementById('match-grid').innerHTML = `<div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>`; try { const data = await api('match/index.php'); allMatches = data.data || []; renderMatches(allMatches); } catch { document.getElementById('match-grid').innerHTML = `<div class="gl-empty"><div class="e-icon">🔗</div><div class="e-title">Failed.</div></div>`; } }
+    function renderMatches(list) { const c = document.getElementById('match-grid'); if (!list.length) { c.innerHTML = `<div class="gl-empty" style="grid-column:1/-1"><div class="e-icon">🔗</div><div class="e-title">No matches yet.</div></div>`; return; } c.innerHTML = list.map(m => `<div class="mc"><div class="mc-pair"><div class="mc-av av-g">${(m.Affluent_Name || '?').charAt(0)}</div><div class="mc-meta"><strong>${m.Affluent_Name || 'Donor'}</strong><span>Donor</span></div><div class="mc-arrow">→</div><div class="mc-av av-b">${(m.Destitute_Name || '?').charAt(0)}</div><div class="mc-meta"><strong>${m.Destitute_Name || 'Recipient'}</strong><span>Recipient</span></div></div><div style="margin-bottom:.4rem">${typePills(m.Match_Type === 'Finance', m.Match_Type === 'Health', m.Match_Type === 'Material')}</div>${m.Amount > 0 ? `<div style="font-size:.76rem;color:var(--gold);margin-bottom:.3rem">${fmtCurrency(m.Amount)}</div>` : ''}<div class="mc-footer">${statusBadge(m.Status)}<span style="font-size:.7rem;color:var(--parchment4)">${fmtDate(m.Matched_At)}</span></div><div class="mc-actions">${m.Status === 'proposed' ? `<button class="btn btn-success btn-xs" onclick="updateMatch(${m.Match_ID},'completed')">✓ Complete</button>` : ''} ${['proposed'].includes(m.Status) ? `<button class="btn btn-danger btn-xs" onclick="updateMatch(${m.Match_ID},'cancelled')">✕ Cancel</button>` : ''}</div></div>`).join(''); }
+    async function openMatchModal(affluent_id) { if (!allAffluents.length) await loadDashboard(); const aS = document.getElementById('m-af'), dS = document.getElementById('m-de'); aS.innerHTML = `<option value="">— Choose donor —</option>` + allAffluents.filter(a => a.Status === 'active').map(a => `<option value="${a.Affluent_ID}" ${a.Affluent_ID == affluent_id ? 'selected' : ''}>${a.F_name} ${a.M_name || ''}</option>`).join(''); dS.innerHTML = `<option value="">— Choose recipient —</option>` + allDestitutes.filter(d => d.Status === 'waiting').map(d => `<option value="${d.Kebele_ID}">${d.F_name} ${d.M_name || ''}</option>`).join(''); openModal('modal-match'); }
+    async function submitMatch() { const p = { affluent_id: parseInt(document.getElementById('m-af').value), destitute_id: parseInt(document.getElementById('m-de').value), type: document.getElementById('m-ty').value, amount: 0 }; if (!p.affluent_id || !p.destitute_id) { toast('Select both.', 'error'); return; } const data = await api('match/index.php', 'POST', p); if (data.success) { await createNotification('affluent', p.affluent_id, 'match', 'New Match Created', 'You have been matched with a recipient. Log in to view your match.'); toast('Match created ✓'); closeModal('modal-match'); loadMatches(); loadDashboard(); logActivity('Created match', `Donor #${p.affluent_id} ↔ Destitute #${p.destitute_id}`); } else toast(data.message, 'error'); }
+    async function updateMatch(id, status) { await api('match/index.php', 'PUT', { id, status }); toast('Updated: ' + status); loadMatches(); if (document.getElementById('panel-history').classList.contains('active')) loadHistory(); }
+
+    // HISTORY
+    async function loadHistory() { document.getElementById('hist-tbody').innerHTML = `<tr><td colspan="8" class="gl-loading"><span class="gl-spinner"></span>Loading…</td></tr>`; try { const data = await api('match/index.php'); allMatches = data.data || []; renderHistory(allMatches); } catch { document.getElementById('hist-tbody').innerHTML = `<tr><td colspan="8" class="gl-empty">Failed.</td></tr>`; } }
+    function renderHistory(list) {
+      const filtered = historyFilter === 'all' ? list : list.filter(m => m.Status === historyFilter);
+      const tbody = document.getElementById('hist-tbody');
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="gl-empty"><div class="e-icon">📋</div><div class="e-title">No records.</div></div></td></tr>`; return; }
+      tbody.innerHTML = filtered.map(m => {
+        const details = m.Donation_Note ? `<div style="font-size:.72rem;color:var(--cobalt-lt);margin-top:.2rem;">📦 ${m.Donation_Note}</div>` : '';
+        const isPhysical = m.Match_Type !== 'Finance' && m.Status === 'completed';
+        let qtyStr = '';
+        if (isPhysical) {
+          if (m.Quantity && m.Unit) {
+            qtyStr = `${m.Quantity} ${m.Unit}`;
+          } else if (m.Donation_Note) {
+            const match = m.Donation_Note.match(/Qty:\s*([^|]+)/i);
+            if (match) qtyStr = match[1].trim();
+          }
+          if (!qtyStr) {
+            qtyStr = m.Match_Type + ' Aid';
+          }
+        }
+        const amountText = m.Amount > 0 ? fmtCurrency(m.Amount) : (isPhysical ? `<span style="color:var(--cobalt-lt);font-size:.72rem">${qtyStr}</span>` : '—');
+        return `<tr><td style="color:var(--parchment4);font-size:.72rem">#${m.Match_ID}</td><td><strong>${m.Affluent_Name || '—'}</strong></td><td><strong>${m.Destitute_Name || '—'}</strong>${details}</td><td>${typePills(m.Match_Type === 'Finance', m.Match_Type === 'Health', m.Match_Type === 'Material')}</td><td style="color:var(--gold);font-size:.8rem">${amountText}</td><td>${statusBadge(m.Status)}</td><td style="font-size:.72rem;color:var(--parchment4)">${fmtDateTime(m.Matched_At)}</td><td><div style="display:flex;gap:.28rem">${m.Status === 'proposed' ? `<button class="btn btn-success btn-xs" onclick="updateMatch(${m.Match_ID},'completed')">✓ Complete</button>` : ''}</div></td></tr>`;
+      }).join('');
+    }
+    function filterHistory(f, btn) { historyFilter = f; document.querySelectorAll('#hist-filters .btn').forEach(b => { b.className = 'btn btn-ghost btn-sm'; }); btn.className = 'btn btn-primary btn-sm'; renderHistory(allMatches); }
+
+    // CHAT
+    async function loadChatUsers() {
+      const c = document.getElementById('chat-users');
+      try {
+        const data = await api('chat/index.php?action=summary');
+        const summary = data.data || [];
+        if (!summary.length) {
+          c.innerHTML = '<div style="padding:1.5rem;text-align:center;font-size:.8rem;color:var(--parchment4)">No active donors found.</div>';
+          return;
+        }
+        c.innerHTML = summary.map(a => {
+          const unread = parseInt(a.unread_count || 0);
+          const bubble = unread > 0 ? `<div class="unread-bubble">${unread}</div>` : '';
+          const unreadClass = unread > 0 ? 'is-unread' : '';
+          return `<div class="chat-user ${unreadClass}" id="cu-${a.Affluent_ID}" onclick="selectChatUser(${a.Affluent_ID},'${a.F_name} ${a.M_name || ''}'.trim())">
+        <div class="cu-av">${a.F_name.charAt(0)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="cu-name">${a.F_name} ${a.M_name || ''}</div>
+          <div class="cu-preview">${a.last_msg_time ? 'Last msg: ' + fmtDateTime(a.last_msg_time) : (a.City || a.Email)}</div>
+        </div>
+        ${bubble}
+      </div>`;
+        }).join('');
+        if (chatDonorId) document.getElementById('cu-' + chatDonorId)?.classList.add('active');
+      } catch (e) {
+        c.innerHTML = '<div style="padding:1.5rem;text-align:center;font-size:.8rem;color:var(--parchment4)">Error loading chat list.</div>';
+      }
+    }
+    async function selectChatUser(id, name) { chatDonorId = id; document.querySelectorAll('.chat-user').forEach(u => u.classList.remove('active')); document.getElementById('cu-' + id)?.classList.add('active'); document.getElementById('chat-win-head').innerHTML = `<div class="cu-av" style="width:32px;height:32px;border-radius:50%;background:rgba(201,150,59,.15);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--gold-lt);flex-shrink:0">${name.charAt(0)}</div><div><div class="chat-win-name">${name}</div><div class="chat-win-status">● Active donor</div></div>`; await loadMessages(); loadChatUsers(); loadChatBadge(); }
+    async function loadMessages() { if (!chatDonorId) return; const msgs = document.getElementById('chat-messages'); try { const data = await api(`chat/index.php?admin_id=${user.id}&affluent_id=${chatDonorId}`); const list = data.data || []; if (!list.length) { msgs.innerHTML = '<div class="chat-empty">No messages yet. Say hello! 👋</div>'; return; } msgs.innerHTML = list.map(m => `<div class="msg ${m.Sender_Role === 'admin' ? 'msg-admin' : 'msg-donor'}"><div>${m.Message}</div><div class="msg-time">${fmtDateTime(m.Sent_At)}</div></div>`).join(''); msgs.scrollTop = msgs.scrollHeight; } catch { msgs.innerHTML = '<div class="chat-empty">Could not load messages.</div>'; } }
+    async function sendMsg() { const input = document.getElementById('chat-input'); const msg = input.value.trim(); if (!msg || !chatDonorId) return; input.value = ''; await fetch(API + 'chat/index.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender_role: 'admin', sender_id: user.id, receiver_role: 'affluent', receiver_id: chatDonorId, message: msg }) }); loadMessages(); loadChatUsers(); }
+    setInterval(() => { if (document.getElementById('panel-chat').classList.contains('active')) { loadChatUsers(); if (chatDonorId) loadMessages(); } }, 8000);
+
+    // REPORTS
+    async function loadReports() {
+      if (!allAffluents.length) await loadDashboard();
+      document.getElementById('r-af').textContent = allAffluents.length;
+      document.getElementById('r-de').textContent = allDestitutes.length;
+      document.getElementById('r-comp').textContent = allMatches.filter(m => m.Status === 'completed').length;
+      document.getElementById('r-wait').textContent = allDestitutes.filter(d => d.Status === 'waiting').length;
+      if (chartsBuilt) return; chartsBuilt = true;
+      Chart.defaults.color = '#7A746C'; Chart.defaults.borderColor = 'rgba(255,255,255,0.04)'; Chart.defaults.font.family = "'Syne',sans-serif";
+      const GOLD = '#C9963B', SAGE = '#4BAF80', COBALT = '#4A8FD4', CRIMSON = '#D9664A';
+      const types = { Finance: 0, Health: 0, Material: 0 }; allMatches.forEach(m => { if (types[m.Match_Type] !== undefined) types[m.Match_Type]++; });
+      new Chart(document.getElementById('chart-types'), { type: 'doughnut', data: { labels: Object.keys(types), datasets: [{ data: Object.values(types), backgroundColor: ['rgba(201,150,59,.2)', 'rgba(74,143,212,.2)', 'rgba(75,175,128,.2)'], borderColor: [GOLD, COBALT, SAGE], borderWidth: 2, hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#7A746C', padding: 10, boxWidth: 10 } } } } });
+      const statuses = {}; allMatches.forEach(m => statuses[m.Status] = (statuses[m.Status] || 0) + 1);
+      const sc = { proposed: GOLD, accepted: COBALT, completed: SAGE, cancelled: '#7A746C' };
+      new Chart(document.getElementById('chart-status'), { type: 'bar', data: { labels: Object.keys(statuses), datasets: [{ data: Object.values(statuses), backgroundColor: Object.keys(statuses).map(s => (sc[s] || GOLD) + '33'), borderColor: Object.keys(statuses).map(s => sc[s] || GOLD), borderWidth: 1.5, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#47443F' } }, y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#47443F', stepSize: 1 } } } } });
+    }
+
+    // ACTIVITY
+    async function loadActivity() { const container = document.getElementById('activity-list'); container.innerHTML = '<div class="gl-loading"><span class="gl-spinner"></span>Loading…</div>'; try { const data = await api('activity/index.php?limit=30'); const list = data.data || []; if (!list.length) { container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--parchment4);font-size:.83rem">No activity yet.</div>'; return; } const icons = { 'Viewed dashboard': '📊', 'Approved donor': '✅', 'Registered destitute': '📝', 'Created match': '🔗', 'Sent chat message': '💬' }; container.innerHTML = list.map(l => `<div class="act-item"><div class="act-icon">${icons[l.Action] || '🔔'}</div><div class="act-body"><div class="act-action">${l.Action}</div><div class="act-detail">${l.Details || ''} · ${l.Actor_Name || 'Admin'}</div></div><div class="act-time">${fmtDateTime(l.Created_At)}</div></div>`).join(''); } catch { container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--parchment4)">Could not load.</div>'; } }
+
+    // SESSION TIMEOUT (30 min inactivity)
+    let sessionTimer;
+    function resetTimer() { clearTimeout(sessionTimer); sessionTimer = setTimeout(() => { toast('Session expired. Signing out…', 'error'); setTimeout(logout, 2000); }, 30 * 60 * 1000); }
+    document.addEventListener('click', resetTimer); document.addEventListener('keydown', resetTimer); resetTimer();
+
+    // SIDEBAR TOGGLE (MOBILE)
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.gl-sidebar');
+      const hamburger = document.getElementById('sb-hamburger');
+      const overlay = document.getElementById('sb-overlay');
+      const isOpen = sidebar.classList.contains('open');
+      if (isOpen) { closeSidebar(); } else {
+        sidebar.classList.add('open');
+        hamburger.classList.add('open');
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    function closeSidebar() {
+      document.querySelector('.gl-sidebar').classList.remove('open');
+      document.getElementById('sb-hamburger').classList.remove('open');
+      document.getElementById('sb-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    // Close sidebar when a nav item is clicked on mobile
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => { if (window.innerWidth <= 768) closeSidebar(); });
+    });
+    window.addEventListener('resize', () => { if (window.innerWidth > 768) closeSidebar(); });
+
+    function updateCbeName() {
+      const fn = document.getElementById('d-fn').value.trim();
+      const ln = document.getElementById('d-ln').value.trim();
+      document.getElementById('d-cbe-name').value = `${fn} ${ln}`.replace(/\s+/g, ' ').trim();
+    }
+    document.getElementById('d-fn').addEventListener('input', updateCbeName);
+    document.getElementById('d-ln').addEventListener('input', updateCbeName);
+
+    // Global Tooltip auto-assignment for emoji icons
+    const emojiTooltips = {
+      '👤': 'View Beneficiary Profile',
+      '💳': 'CBE Bank Account (Direct Transfer)',
+      '📱': 'Telebirr Mobile Payment',
+      '📍': 'Location & ID details',
+      '📦': 'Physical Material/Health Delivery address info',
+      '💰': 'Financial Donation Option',
+      '👛': 'Wallet Funds & Balance',
+      '🏥': 'Health Aid Support',
+      '💬': 'Chat Message Admin',
+      '📝': 'Manage Blog Articles',
+      '🏦': 'Bank Visualizer / Info',
+      '📈': 'Reports and Insights',
+      '🕐': 'Admin Activity History Logs',
+      '📊': 'Analytics Overview',
+      '🤝': 'Destitute Beneficiary List',
+      '🔗': 'Create Match Connection',
+      '📋': 'Transaction History records',
+      '📖': 'Beneficiary Stories & Testimonials',
+      '🔍': 'Find Destitutes in Need',
+      '❤': 'Donate Funds',
+      '🗑': 'Delete Entry permanently',
+      '✏': 'Edit preferences',
+      '✓': 'Approve or Complete Match',
+      '✕': 'Reject or Cancel Match',
+      '📄': 'Print Official Receipt',
+      '🔔': 'Notifications Panel',
+      '🏠': 'Go to Dashboard Home'
+    };
+
+    function applyEmojiTooltips(root = document.body) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while (node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.hasAttribute('title')) continue;
+        const txt = node.nodeValue.trim();
+        if (emojiTooltips[txt]) {
+          parent.setAttribute('title', emojiTooltips[txt]);
+        } else {
+          for (const [emoji, tip] of Object.entries(emojiTooltips)) {
+            if (txt.includes(emoji)) {
+              if (txt === emoji || (parent.tagName === 'BUTTON' && parent.textContent.trim() === emoji)) {
+                parent.setAttribute('title', tip);
+                break;
+              }
+            }
+          }
+        }
+      }
+      root.querySelectorAll('button, span, div, a').forEach(el => {
+        if (el.hasAttribute('title')) return;
+        const txt = el.textContent.trim();
+        if (emojiTooltips[txt]) {
+          el.setAttribute('title', emojiTooltips[txt]);
+        } else {
+          for (const [emoji, tip] of Object.entries(emojiTooltips)) {
+            if (txt === emoji) {
+              el.setAttribute('title', tip);
+              break;
+            }
+          }
+        }
+      });
+    }
+
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            applyEmojiTooltips(node);
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    document.addEventListener('DOMContentLoaded', () => applyEmojiTooltips());
+    setTimeout(() => applyEmojiTooltips(), 1000);
+
+    function updateCbeName() {
+      const fn = document.getElementById('d-fn').value.trim();
+      const ln = document.getElementById('d-ln').value.trim();
+      document.getElementById('d-cbe-name').value = `${fn} ${ln}`.replace(/\s+/g, ' ').trim();
+    }
+    document.getElementById('d-fn').addEventListener('input', updateCbeName);
+    document.getElementById('d-ln').addEventListener('input', updateCbeName);
+
+    loadDashboard();
+  </script>
+</body>
+
+</html>
